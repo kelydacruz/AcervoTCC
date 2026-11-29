@@ -917,3 +917,24 @@ test('edição mantém o endereço do TCC e os dados após rejeição pelo filtr
     assert.match(html, /<select id="area"/);
     assert.ok(html.includes(`value="${tcc.area}" selected`));
 });
+
+test('mantém a área e o link da ideia na edição e atualiza as sugestões administrativas', async () => {
+    const aluno = await entrar('aluna@exemplo.com', '123456');
+    const admin = await entrarAdmin();
+    const dados = {
+        titulo: 'Acesso aos espaços', tema: 'Acessibilidade',
+        descricao: 'Estudo de acessibilidade nos diferentes espaços do câmpus.',
+        area: '__outra__', outraArea: 'Desenho universal', linkProjeto: 'https://example.org/proposta',
+    };
+    const criacao = await enviarFormulario('/ideia/add', dados, aluno);
+    assert.equal(criacao.status, 302);
+    const detalhes = criacao.headers.get('location').split('?')[0];
+    const id = detalhes.split('/').pop();
+    const ler = async (url, cookie) => (await requisicao(url, { headers: { cookie } })).text();
+    assert.match(await ler(detalhes, aluno), /href="https:\/\/example.org\/proposta"/);
+    assert.match(await ler('/ideia/edt/' + id, aluno), /value="Desenho universal"/);
+    assert.match(await ler('/admin/areas', admin), /Desenho universal — 1 publicação/);
+    assert.equal((await enviarFormulario('/ideia/edt/' + id, { ...dados, outraArea: '' }, aluno)).status, 400);
+    await enviarFormulario('/ideia/del/' + id, {}, aluno);
+    assert.doesNotMatch(await ler('/admin/areas', admin), /Desenho universal/);
+});

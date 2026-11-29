@@ -50,7 +50,7 @@ export default class IdeiaController {
                 return res.render(`${caminhoBase}lst`, {
                     title: colaborador ? 'Minhas ideias' : 'Banco de ideias',
                     ideias,
-                    areas: [...new Set([...areasCadastradas.map((area) => area.nome), 'Outros'])],
+                    areas: [...new Set([...areasCadastradas.map((area) => area.nome), ...ideias.map((ideia) => ideia.area).filter(Boolean), filtros.area || 'Outros'])],
                     filtros,
                     colaborador,
                 });
@@ -103,7 +103,7 @@ export default class IdeiaController {
             const dados = dadosDoFormulario(req.body);
             try {
                 const areas = await listarAreasAtuacao({ somenteAtivas: true });
-                validarConteudo(dados.titulo, dados.tema, dados.descricao);
+                validarConteudo(dados.area, dados.titulo, dados.tema, dados.descricao);
                 const erroDados = validarDados(dados, areas);
                 if (erroDados) return renderFormulario(res, 'add', 400, erroDados, req.body);
 
@@ -117,7 +117,7 @@ export default class IdeiaController {
                 });
                 if (externa) await notificarAdministradores(req.session.usuario.id, `Nova ideia externa: “${ideia.titulo}”.`, '/admin/ideias/externas');
                 const mensagem = externa
-                    ? 'Ideia enviada para análise da administração.'
+                    ? 'Ideia enviada para análise. Acompanhe em Minhas ideias.'
                     : 'Ideia publicada com sucesso.';
                 return res.redirect(`/ideia/detalhes/${obterId(ideia)}?mensagem=${encodeURIComponent(mensagem)}`);
             } catch (erro) {
@@ -148,7 +148,7 @@ export default class IdeiaController {
                     return res.redirect(`/ideia/detalhes/${req.params.id}?mensagem=Esta ideia não está disponível para edição.`);
                 }
                 const areas = await listarAreasAtuacao({ somenteAtivas: true });
-                validarConteudo(dados.titulo, dados.tema, dados.descricao);
+                validarConteudo(dados.area, dados.titulo, dados.tema, dados.descricao);
                 const erroDados = validarDados(dados, areas);
                 if (erroDados) return renderFormulario(res, 'edt', 400, erroDados, { ...ideia, ...req.body });
 

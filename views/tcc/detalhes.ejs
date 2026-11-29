@@ -30,6 +30,9 @@
         <div class="bloco">
             <h2>Resumo</h2>
             <p class="resumo"><%= tcc.resumo %></p>
+        <% if (tcc.linkProjeto) { %>
+            <a class="btn btn-secundario" href="<%= tcc.linkProjeto %>" rel="noreferrer">Acessar projeto</a>
+        <% } %>
         </div>
 
         <% if (tcc.status && tcc.status !== 'publicado') { %>
@@ -71,6 +74,9 @@
             <% if ((tcc.tecnologias || []).length) { %>
                 <h3>Tecnologias utilizadas</h3>
                 <div class="tags"><% tcc.tecnologias.forEach((nome) => { %><span><%= nome %></span><% }) %></div>
+            <% } else if (tcc.semTecnologias) { %>
+                <h3>Tecnologias utilizadas</h3>
+                <p>Não se aplica a este trabalho.</p>
             <% } %>
             <% if ((tcc.palavrasChave || []).length) { %>
                 <div class="tags tags-grandes">

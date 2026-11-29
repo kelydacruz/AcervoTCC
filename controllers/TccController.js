@@ -31,7 +31,7 @@ import {
 async function renderFormulario(res, pagina, status, erro, dados, alunoId, erros = {}) {
     const tccAtual = pagina === 'edt' ? await buscarTccDoAluno(alunoId) : null;
     const opcoes = await opcoesFormulario(alunoId, tccAtual);
-    if (tccAtual) dados = { ...tccAtual, ...dados, id: obterId(tccAtual) };
+    if (tccAtual) dados = { ...tccAtual, semTecnologias: false, ...dados, id: obterId(tccAtual) };
     return res.status(status).render(`tcc/${pagina}`, {
         title: pagina === 'add' ? 'Enviar TCC' : 'Editar TCC',
         erro,
@@ -124,7 +124,7 @@ export default class TccController {
 
                 const contexto = await contextoDoFormulario(req.body, req.session.usuario.id);
                 const dados = dadosDoFormulario(req.body, req.file, contexto);
-                validarConteudo(dados.titulo, dados.tema, dados.resumo, dados.palavrasChave.join(' '), dados.tecnologias.join(' '));
+                validarConteudo(dados.area, dados.titulo, dados.tema, dados.resumo, dados.palavrasChave.join(' '), dados.tecnologias.join(' '));
                 const erros = validarDados(dados, contexto);
                 if (Object.keys(erros).length) {
                     return renderFormulario(res, 'add', 400, primeiraMensagem(erros), req.body, req.session.usuario.id, erros);
@@ -144,7 +144,7 @@ export default class TccController {
                     mensagem: `${req.session.usuario.nome} enviou um TCC para sua orientação.`,
                     link: `/tcc/detalhes/${obterId(tcc)}`,
                 });
-                return res.redirect(`/tcc/detalhes/${obterId(tcc)}?mensagem=${encodeURIComponent('TCC enviado ao professor orientador para análise.')}`);
+                return res.redirect(`/tcc/detalhes/${obterId(tcc)}?mensagem=${encodeURIComponent('TCC enviado ao orientador. Você receberá uma notificação após a avaliação.')}`);
             } catch (erro) {
                 if (erro.message.includes('termo não permitido')) {
                     return renderFormulario(res, 'add', 400, erro.message, req.body, req.session.usuario.id);
@@ -174,10 +174,10 @@ export default class TccController {
 
                 const contexto = await contextoDoFormulario(req.body, req.session.usuario.id, tcc);
                 const dados = dadosDoFormulario(req.body, req.file, contexto);
-                validarConteudo(dados.titulo, dados.tema, dados.resumo, dados.palavrasChave.join(' '), dados.tecnologias.join(' '));
+                validarConteudo(dados.area, dados.titulo, dados.tema, dados.resumo, dados.palavrasChave.join(' '), dados.tecnologias.join(' '));
                 const erros = validarDados(dados, contexto);
                 if (Object.keys(erros).length) {
-                    return renderFormulario(res, 'edt', 400, primeiraMensagem(erros), { ...tcc, ...req.body }, req.session.usuario.id, erros);
+                    return renderFormulario(res, 'edt', 400, primeiraMensagem(erros), req.body, req.session.usuario.id, erros);
                 }
 
                 await atualizarTcc(req.params.id, {

@@ -31,6 +31,9 @@
         <span class="destaque"><%= ideia.tema %></span>
         <h2>Descrição da ideia</h2>
         <p class="resumo"><%= ideia.descricao %></p>
+        <% if (ideia.linkProjeto) { %>
+            <a class="btn btn-secundario" href="<%= ideia.linkProjeto %>" rel="noreferrer">Acessar referência</a>
+        <% } %>
         <dl class="lista-dados lista-dados-compacta">
             <div><dt>Área relacionada</dt><dd><%= ideia.area || 'Não informada (cadastro anterior)' %></dd></div>
             <div><dt>Status</dt><dd><%= ideia.status %></dd></div>

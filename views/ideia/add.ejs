@@ -15,7 +15,7 @@
         <% if (erro) { %><div class="erro-form" role="alert"><%= erro %></div><% } %>
         <%- include('_form', { dados }) %>
         <div class="botoes-form">
-            <button class="btn btn-primario" type="submit">Publicar ideia</button>
+            <button class="btn btn-primario" type="submit"><%= usuario.perfil === 'colaborador' ? 'Enviar ideia para análise' : 'Publicar ideia' %></button>
             <a class="btn btn-secundario" href="/ideia/lst">Cancelar</a>
         </div>
     </form>
