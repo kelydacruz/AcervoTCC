@@ -1,0 +1,27 @@
+<%
+    const ehTcc = tipo === 'tcc';
+    const areaCadastrada = areas.some((item) => item.nome === dados.area);
+    const outra = dados.area === '__outra__' || (dados.area && !areaCadastrada && dados.area !== 'Outros');
+    const nomeDigitado = dados.area === '__outra__' ? dados.outraArea : (outra ? dados.area : '');
+%>
+<div class="campo">
+    <label for="area"><%= ehTcc ? 'Área do conhecimento' : 'Área relacionada' %> *</label>
+    <select id="area" name="area" required aria-invalid="<%= ehTcc && erros.area ? 'true' : 'false' %>">
+        <option value="">Selecione a área</option>
+        <% areas.forEach((area) => { %>
+            <option value="<%= area.nome %>" <%= dados.area === area.nome ? 'selected' : '' %>><%= area.nome %></option>
+        <% }) %>
+        <% if (dados.area === 'Outros' && !areaCadastrada) { %><option selected>Outros</option><% } %>
+        <option value="__outra__" <%= outra ? 'selected' : '' %>>Outra área</option>
+    </select>
+    <% if (ehTcc && erros.area) { %><small class="erro-campo"><%= erros.area %></small><% } %>
+</div>
+<div class="campo" id="campo-outra-area">
+    <label for="outraArea">Qual é a área <%= ehTcc ? 'do seu trabalho' : 'da sua ideia' %>?</label>
+    <input id="outraArea" name="outraArea" minlength="2" maxlength="100" value="<%= nomeDigitado || '' %>">
+</div>
+<div class="campo campo-completo">
+    <label for="linkProjeto"><%= ehTcc ? 'Link do projeto' : 'Link de referência' %> (opcional)</label>
+    <input type="url" id="linkProjeto" name="linkProjeto" maxlength="2048" placeholder="https://" value="<%= dados.linkProjeto || '' %>">
+    <% if (ehTcc) { %><small class="ajuda-campo">O acesso ao site ou repositório depende das permissões definidas lá.</small><% } %>
+</div>

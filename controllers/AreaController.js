@@ -1,5 +1,6 @@
 import {
     listarAreasAtuacao,
+    listarAreasSugeridas,
     buscarAreaAtuacao,
     cadastrarAreaAtuacao,
     atualizarAreaAtuacao,
@@ -9,8 +10,10 @@ import { prepararConfirmacao, consumirConfirmacao } from '../services/confirmaca
 import { erroCadastro } from '../models/cadastroValidacao.js';
 
 async function renderPagina(res, edicao = '', dados = {}, erro = '', status = 200) {
+    const areas = await listarAreasAtuacao();
+    const sugestoes = await listarAreasSugeridas(areas);
     return res.status(status).render('admin/areas', {
-        title: 'Áreas de atuação', areas: await listarAreasAtuacao(), edicao, dados, erro,
+        title: 'Áreas de atuação', areas, sugestoes, edicao, dados, erro,
     });
 }
 

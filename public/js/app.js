@@ -88,3 +88,17 @@ function filtrarTurmasDoCurso() {
 
 cursoTcc?.addEventListener('change', filtrarTurmasDoCurso);
 filtrarTurmasDoCurso();
+
+const campoOutraArea = document.getElementById('campo-outra-area');
+if (campoOutraArea) {
+    const area = document.getElementById('area');
+    const outraArea = document.getElementById('outraArea');
+    function atualizarOutraArea() {
+        const mostrar = area.value === '__outra__';
+        campoOutraArea.hidden = !mostrar;
+        outraArea.disabled = !mostrar;
+        outraArea.required = mostrar;
+    }
+    area.addEventListener('change', atualizarOutraArea);
+    atualizarOutraArea();
+}

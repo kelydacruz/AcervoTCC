@@ -12,6 +12,7 @@ const formulario = {
     orientadorUsuario: 'usuario-professora',
     area: 'Desenvolvimento de Sistemas',
     visibilidade: 'interno',
+    tecnologias: 'JavaScript',
 };
 
 async function errosDoFormulario(body, tccAtual = null) {
@@ -63,4 +64,18 @@ test('mantém curso e turma inativos existentes, mas recusa novos vínculos inat
         curso.ativo = cursoAtivo;
         turma.ativo = turmaAtiva;
     }
+});
+
+test('aceita área digitada e link opcional, validando ambos no servidor', async () => {
+    const dados = { ...formulario, area: '__outra__', outraArea: 'Tecnologia assistiva', linkProjeto: 'https://github.com/exemplo/acervo' };
+    assert.deepEqual(await errosDoFormulario(dados), {});
+    assert.ok((await errosDoFormulario({ ...dados, outraArea: ' ' })).area);
+    assert.ok((await errosDoFormulario({ ...dados, linkProjeto: 'javascript:alert(1)' })).linkProjeto);
+});
+
+test('exige tecnologias ou uma declaração explícita de que não se aplicam', async () => {
+    const dados = { ...formulario, tecnologias: '' };
+    assert.ok((await errosDoFormulario(dados)).tecnologias);
+    assert.deepEqual(await errosDoFormulario({ ...dados, semTecnologias: 'sim' }), {});
+    assert.ok((await errosDoFormulario({ ...formulario, semTecnologias: 'sim' })).tecnologias);
 });

@@ -1,9 +1,17 @@
 <%- include('../partials/header') %>
 
-<section class="topo-pagina"><div class="container"><span class="destaque">Administração</span><h1>Áreas de atuação</h1><p>Essas opções aparecem no cadastro e no perfil dos professores e nas ideias.</p></div></section>
+<section class="topo-pagina"><div class="container"><span class="destaque">Administração</span><h1>Áreas de atuação</h1><p>Essas opções aparecem no cadastro e no perfil dos professores e nas publicações de ideias e TCCs.</p></div></section>
 
 <section class="secao container">
     <%- include('_nav') %>
+    <details class="bloco">
+        <summary>Áreas sugeridas (<%= sugestoes.length %>)</summary>
+        <% if (sugestoes.length) { %>
+            <ul><% sugestoes.forEach((item) => { %>
+                <li><%= item.nome %> — <%= item.total %> <%= item.total === 1 ? 'publicação' : 'publicações' %></li>
+            <% }) %></ul>
+        <% } else { %><p>Nenhuma nova área sugerida.</p><% } %>
+    </details>
     <div class="admin-duas-colunas">
         <form class="formulario bloco" action="/admin/areas<%= edicao ? `/${edicao}/editar` : '' %>" method="post">
             <input type="hidden" name="_csrf" value="<%= csrfToken %>">

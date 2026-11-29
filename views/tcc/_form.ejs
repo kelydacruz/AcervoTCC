@@ -23,17 +23,7 @@
         <% if (erros?.cursoCadastro) { %><small class="erro-campo"><%= erros.cursoCadastro %></small><% } %>
     </div>
 
-    <div class="campo">
-        <label for="area">Área do conhecimento *</label>
-        <select id="area" name="area" required aria-invalid="<%= erros?.area ? 'true' : 'false' %>">
-            <option value="">Selecione a área</option>
-            <% areas.forEach((area) => { %>
-                <option value="<%= area.nome %>" <%= dados.area === area.nome ? 'selected' : '' %>><%= area.nome %><%= area.historica ? ' (área já registrada neste TCC)' : '' %></option>
-            <% }) %>
-        </select>
-        <% if (!areas.length) { %><small class="ajuda-campo">Nenhuma área está disponível. Peça à administração para cadastrar uma área.</small><% } %>
-        <% if (erros?.area) { %><small class="erro-campo"><%= erros.area %></small><% } %>
-    </div>
+    <%- include('../partials/area-publicacao', { tipo: 'tcc' }) %>
 
     <div class="campo">
         <label for="turmaCadastro">Turma *</label>
@@ -93,6 +83,7 @@
         <label for="tecnologias">Tecnologias utilizadas</label>
         <input id="tecnologias" name="tecnologias" maxlength="650" value="<%= Array.isArray(dados.tecnologias) ? dados.tecnologias.join(', ') : (dados.tecnologias || '') %>" placeholder="Ex.: JavaScript, Node.js, MongoDB" aria-invalid="<%= erros?.tecnologias ? 'true' : 'false' %>" aria-describedby="ajuda-tecnologias<%= erros?.tecnologias ? ' erro-tecnologias' : '' %>">
         <small id="ajuda-tecnologias" class="ajuda-campo">Separe por vírgula. Informe até 15 linguagens, ferramentas ou plataformas usadas no trabalho.</small>
+        <label><input type="checkbox" name="semTecnologias" value="sim" <%= dados.semTecnologias ? 'checked' : '' %>> Não se aplica ao meu trabalho</label>
         <% if (erros?.tecnologias) { %><small id="erro-tecnologias" class="erro-campo"><%= erros.tecnologias %></small><% } %>
     </div>
 

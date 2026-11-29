@@ -1,5 +1,8 @@
 import AreaAtuacao from './areaAtuacao.js';
-import { areasAtuacao, novoId } from '../data/mock.js';
+import Tcc from './tcc.js';
+import Ideia from './ideia.js';
+import { normalizarTexto } from '../services/texto.js';
+import { ideias, tccs, areasAtuacao, novoId } from '../data/mock.js';
 import { usandoMongo, idValido } from '../config/banco.js';
 import { validarNome, validarSituacao, conferirNomeRepetido } from './cadastroValidacao.js';
 
@@ -43,4 +46,22 @@ export async function excluirAreaAtuacao(id) {
     const indice = areasAtuacao.findIndex((area) => area.id === String(id));
     // Perfis e ideias guardam o nome como texto, por isso preservam o histórico.
     return indice < 0 ? null : areasAtuacao.splice(indice, 1)[0];
+}
+
+export async function listarAreasSugeridas(areas) {
+    const publicacoes = usandoMongo()
+        ? (await Promise.all([Ideia, Tcc].map((modelo) =>
+            modelo.find({ areaPersonalizada: true }).select('area').lean()))).flat()
+        : [...ideias, ...tccs].filter((item) => item.areaPersonalizada);
+
+    const cadastradas = new Set(areas.map((item) => normalizarTexto(item.nome)));
+    const sugestoes = new Map();
+    for (const { area } of publicacoes) {
+        const chave = normalizarTexto(area);
+        if (!chave || cadastradas.has(chave)) continue;
+        const item = sugestoes.get(chave) || { nome: area, total: 0 };
+        item.total += 1;
+        sugestoes.set(chave, item);
+    }
+    return [...sugestoes.values()].sort((a, b) => b.total - a.total || a.nome.localeCompare(b.nome, 'pt-BR'));
 }

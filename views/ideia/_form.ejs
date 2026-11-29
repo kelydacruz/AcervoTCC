@@ -9,16 +9,7 @@
         <input id="tema" name="tema" value="<%= dados.tema || '' %>" required maxlength="100">
     </div>
 
-    <div class="campo">
-        <label for="area">Área relacionada *</label>
-        <select id="area" name="area" required>
-            <option value="">Selecione a área</option>
-            <option value="Outros" <%= dados.area === 'Outros' ? 'selected' : '' %>>Outros</option>
-            <% (areas || []).filter((area) => area.nome !== 'Outros').forEach((area) => { %>
-                <option value="<%= area.nome %>" <%= dados.area === area.nome ? 'selected' : '' %>><%= area.nome %></option>
-            <% }) %>
-        </select>
-    </div>
+    <%- include('../partials/area-publicacao', { tipo: 'ideia' }) %>
 
     <div class="campo campo-completo">
         <label for="descricao">Descrição *</label>
