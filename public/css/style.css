@@ -53,7 +53,7 @@ small { font-size: .8rem; }
     display: inline-block; max-width: 100%; margin-bottom: 12px; padding: 3px 11px 4px;
     border-inline-start: 3px solid currentColor; border-radius: 0 5px 5px 0;
     color: var(--azul); background: color-mix(in srgb, currentColor 8%, transparent);
-    font: italic 1rem/1.35 Georgia, 'Times New Roman', serif;
+    font: 600 .875rem/1.45 var(--fonte);
 }
 .link-seta, .voltar, .voltar-claro, .voltar-login { display: inline-block; color: var(--azul); font-weight: 600; font-size: .86rem; }
 .voltar { margin-bottom: 20px; }
