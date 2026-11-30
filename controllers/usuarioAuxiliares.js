@@ -46,6 +46,7 @@ export async function iniciarSessao(req, res, usuario, mensagem) {
         nome: usuario.nome,
         email: usuario.email,
         perfil: usuario.perfil,
+        versaoSessao: usuario.versaoSessao || 0,
     };
     await salvarSessao(req);
     const destino = usuario.perfil === 'admin' ? '/admin' : '/painel';

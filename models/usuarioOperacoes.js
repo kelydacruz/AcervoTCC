@@ -80,7 +80,7 @@ export async function atualizarSenhaUsuario(usuarioId, senha) {
         if (!idValido(usuarioId)) return null;
         return Usuario.findByIdAndUpdate(
             usuarioId,
-            { senha },
+            { $set: { senha }, $unset: { recuperacaoSenha: 1 } },
             { new: true, runValidators: true },
         );
     }

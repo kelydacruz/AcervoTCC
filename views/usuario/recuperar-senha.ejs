@@ -1,0 +1,35 @@
+<%- include('../partials/header') %>
+
+<section class="secao secao-formulario">
+    <div class="container container-form">
+        <h1>Recuperar senha</h1>
+        <% if (erro) { %><p class="erro-form" role="alert"><%= erro %></p><% } %>
+        <% if (etapa === 'email') { %>
+            <form class="formulario bloco" method="post" action="/recuperar-senha">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <label for="email">E-mail da conta</label>
+                <input type="email" id="email" name="email" autocomplete="email" maxlength="150" required>
+                <small>Se você usa apenas o Google, entre com o botão Google na tela de login.</small>
+                <button class="btn btn-primario" type="submit">Receber código</button>
+            </form>
+        <% } else if (etapa === 'senha') { %>
+            <p>Se houver uma conta com senha para esse e-mail, você receberá um código. Confira também a pasta de spam.</p>
+            <form class="formulario bloco" method="post" action="/recuperar-senha/redefinir">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <label for="codigo">Código de seis números</label>
+                <input id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+                <label for="senha">Nova senha</label>
+                <input type="password" id="senha" name="senha" autocomplete="new-password" minlength="8" maxlength="72" required>
+                <label for="confirmacao">Repita a nova senha</label>
+                <input type="password" id="confirmacao" name="confirmacao" autocomplete="new-password" minlength="8" maxlength="72" required>
+                <button class="btn btn-primario" type="submit">Salvar nova senha</button>
+            </form>
+            <a href="/recuperar-senha">Solicitar outro código</a>
+        <% } else { %>
+            <p>A recuperação de senha exige o modo normal com envio de e-mail configurado.</p>
+        <% } %>
+        <a class="voltar-login" href="/entrar">Voltar para o login</a>
+    </div>
+</section>
+
+<%- include('../partials/footer') %>

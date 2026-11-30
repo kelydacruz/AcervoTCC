@@ -20,11 +20,11 @@ export async function validarUsuarioDaSessao(req, res, next) {
                 });
             });
         }
-        if (!usuario) {
+        if (!usuario || (usuario.versaoSessao || 0) !== (req.session.usuario.versaoSessao || 0)) {
             return req.session.destroy(() => redirecionarComMensagem(
                 res,
                 '/entrar',
-                'Sua sessão foi encerrada. Procure a administração se precisar de ajuda.',
+                'Sua sessão foi encerrada. Entre novamente.',
             ));
         }
         req.session.usuario.nome = usuario.nome;

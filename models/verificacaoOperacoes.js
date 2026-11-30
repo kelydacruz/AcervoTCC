@@ -4,7 +4,7 @@ import { enviarCodigoEmail } from '../services/email.js';
 
 const MAXIMO_TENTATIVAS = 5;
 
-function minutosValidade() {
+export function minutosValidade() {
     const valor = Number(process.env.CODIGO_VALIDADE_MINUTOS || 10);
     return Number.isFinite(valor) ? Math.min(Math.max(valor, 5), 15) : 10;
 }
@@ -22,7 +22,7 @@ function segredoCodigo() {
 }
 
 // Guardamos um resumo protegido do código, nunca o código recebido pelo e-mail.
-function gerarHash(identificador, codigo) {
+export function gerarHash(identificador, codigo) {
     return createHmac('sha256', segredoCodigo())
         .update(`${identificador}:${codigo}`)
         .digest('hex');

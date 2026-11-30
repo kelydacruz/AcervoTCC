@@ -1,3 +1,4 @@
+import recuperacaoRoutes from './RecuperacaoRoutes.js';
 import ContaController from '../controllers/ContaController.js';
 import GoogleController from '../controllers/GoogleController.js';
 import rateLimit from 'express-rate-limit';
@@ -11,6 +12,7 @@ const controle = new UsuarioController();
 const conta = new ContaController();
 const google = new GoogleController();
 
+router.use('/recuperar-senha', recuperacaoRoutes);
 router.get('/entrar', controle.openLogin);
 router.post('/entrar', limitarLogin, controle.login);
 router.post('/entrar/google', limitarLogin, google.loginGoogle);

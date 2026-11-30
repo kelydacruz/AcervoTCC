@@ -4,6 +4,13 @@ const UsuarioSchema = new mongoose.Schema({
     nome: { type: String, required: true, trim: true, minlength: 3, maxlength: 100 },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true, maxlength: 150 },
     senha: { type: String, default: '', select: false },
+    versaoSessao: { type: Number, default: 0 },
+    recuperacaoSenha: {
+        type: new mongoose.Schema({
+            identificador: String, codigoHash: String, expiraEm: Date, tentativas: Number,
+        }, { _id: false }),
+        select: false,
+    },
     googleId: { type: String, unique: true, sparse: true, select: false },
     emailVerificado: { type: Boolean, default: false },
     codigoEmailConfirmadoEm: { type: Date, default: null },
