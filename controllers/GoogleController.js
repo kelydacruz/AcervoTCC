@@ -4,7 +4,7 @@ import {
     buscarUsuarioPorEmail,
     buscarUsuarioPorGoogleId,
     cadastrarUsuario,
-    confirmarAcessoUsuario,
+    registrarLoginUsuario,
     vincularContaGoogle,
 } from '../models/usuarioOperacoes.js';
 import { verificarCredencialGoogle } from '../services/autenticacaoGoogle.js';
@@ -18,9 +18,19 @@ import {
     usuarioAtivo,
     iniciarSessao,
     iniciarVerificacao,
-    exigirCodigoAdministrativo,
+    loginPrecisaConfirmacao,
     renderCadastroGoogle,
 } from './usuarioAuxiliares.js';
+
+async function concluirAcessoGoogle(req, res, usuario) {
+    if (!usuario) return renderLogin(req, res, 409, 'Entre novamente com sua conta Google.');
+    if (loginPrecisaConfirmacao(req, usuario)) {
+        const finalidade = usuario.perfil === 'admin' ? 'admin_login' : 'confirmar_email';
+        return iniciarVerificacao(req, res, usuario, finalidade, 'E-mail confirmado e acesso liberado.');
+    }
+    const atualizado = await registrarLoginUsuario(usuario._id);
+    return iniciarSessao(req, res, atualizado, 'Acesso com Google confirmado.');
+}
 
 export default class GoogleController {
     constructor() {
@@ -53,12 +63,8 @@ export default class GoogleController {
 
                 if (usuario) {
                     if (!usuario.googleId) usuario = await vincularContaGoogle(usuario._id, dadosGoogle.googleId);
-                    if (usuario.perfil !== perfil) usuario = await atualizarPerfilUsuario(usuario._id, perfil);
-                    usuario = await confirmarAcessoUsuario(usuario._id);
-                    if (perfil === 'admin' && exigirCodigoAdministrativo()) {
-                        return iniciarVerificacao(req, res, usuario, 'admin_login', 'Acesso administrativo confirmado.');
-                    }
-                    return iniciarSessao(req, res, usuario, 'Acesso com Google confirmado.');
+                    if (usuario && usuario.perfil !== perfil) usuario = await atualizarPerfilUsuario(usuario._id, perfil);
+                    return await concluirAcessoGoogle(req, res, usuario);
                 }
 
                 if (perfil === 'admin') {
@@ -67,13 +73,10 @@ export default class GoogleController {
                         email: dadosGoogle.email,
                         perfil: 'admin',
                         googleId: dadosGoogle.googleId,
-                        emailVerificado: true,
+                        emailVerificado: false,
                         ativo: true,
                     });
-                    if (exigirCodigoAdministrativo()) {
-                        return iniciarVerificacao(req, res, usuario, 'admin_login', 'Acesso administrativo confirmado.');
-                    }
-                    return iniciarSessao(req, res, usuario, 'Conta administrativa criada com segurança.');
+                    return await concluirAcessoGoogle(req, res, usuario);
                 }
 
                 await regenerarSessao(req);
@@ -81,6 +84,7 @@ export default class GoogleController {
                 await salvarSessao(req);
                 return res.redirect('/cadastro/google');
             } catch (erro) {
+                if (erro.code === 'EMAIL_NAO_CONFIGURADO') return renderLogin(req, res, 503, erro.message);
                 if (erro.code === 11000) return renderLogin(req, res, 409, 'Este e-mail já está ligado a outra conta.');
                 return next(erro);
             }
@@ -113,14 +117,14 @@ export default class GoogleController {
                     usuario = await cadastrarUsuario({
                         ...dados,
                         googleId: contaGoogle.googleId,
-                        emailVerificado: true,
+                        emailVerificado: false,
                         ativo: true,
                     });
                 }
 
-                usuario = await confirmarAcessoUsuario(usuario._id);
-                return iniciarSessao(req, res, usuario, 'Conta Google cadastrada com sucesso.');
+                return await concluirAcessoGoogle(req, res, usuario);
             } catch (erro) {
+                if (erro.code === 'EMAIL_NAO_CONFIGURADO') return renderLogin(req, res, 503, erro.message);
                 if (erro.code === 11000) return renderLogin(req, res, 409, 'Este e-mail já está ligado a outra conta.');
                 return next(erro);
             }

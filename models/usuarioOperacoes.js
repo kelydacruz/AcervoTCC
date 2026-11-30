@@ -43,18 +43,25 @@ export async function cadastrarUsuario(dados) {
 
 export async function vincularContaGoogle(usuarioId, googleId) {
     if (!usandoMongo() || !idValido(usuarioId)) return null;
-    return Usuario.findByIdAndUpdate(
-        usuarioId,
-        { googleId },
-        { new: true, runValidators: true },
-    ).select('+senha +googleId');
+    // Uma conta com senha já confirmada comprovou o e-mail no fluxo anterior.
+    // Uma senha cadastrada antes dessa comprovação não deve sobreviver à vinculação.
+    const usuario = await Usuario.findOneAndUpdate(
+        { _id: usuarioId, googleId: null },
+        [{ $set: {
+            googleId: { $literal: googleId },
+            senha: { $cond: ['$emailVerificado', '$senha', ''] },
+            codigoEmailConfirmadoEm: { $cond: ['$emailVerificado', { $ifNull: ['$codigoEmailConfirmadoEm', '$$NOW'] }, null] },
+        } }],
+        { new: true },
+    ).select('+googleId');
+    return usuario || Usuario.findOne({ _id: usuarioId, googleId }).select('+googleId');
 }
 
 export async function confirmarAcessoUsuario(usuarioId) {
     if (!usandoMongo() || !idValido(usuarioId)) return buscarUsuarioPorId(usuarioId);
     return Usuario.findByIdAndUpdate(
         usuarioId,
-        { emailVerificado: true, ultimoLogin: new Date() },
+        { emailVerificado: true, codigoEmailConfirmadoEm: new Date(), ultimoLogin: new Date() },
         { new: true },
     );
 }

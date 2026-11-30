@@ -6,6 +6,7 @@ const UsuarioSchema = new mongoose.Schema({
     senha: { type: String, default: '', select: false },
     googleId: { type: String, unique: true, sparse: true, select: false },
     emailVerificado: { type: Boolean, default: false },
+    codigoEmailConfirmadoEm: { type: Date, default: null },
     ultimoLogin: { type: Date, default: null },
     perfil: { type: String, enum: ['aluno', 'professor', 'colaborador', 'admin'], required: true },
     ativo: { type: Boolean, default: true },

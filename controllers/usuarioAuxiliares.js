@@ -74,6 +74,8 @@ export function exigirCodigoAdministrativo() {
 
 export function loginPrecisaConfirmacao(req, usuario) {
     if (req.modoDemo) return false;
+    // Contas Google antigas eram marcadas como verificadas sem o código do AcervoTCC.
+    if (usuario.googleId && !usuario.codigoEmailConfirmadoEm) return true;
     return !usuario.emailVerificado || (usuario.perfil === 'admin' && exigirCodigoAdministrativo());
 }
 

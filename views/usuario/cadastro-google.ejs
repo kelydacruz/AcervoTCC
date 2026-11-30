@@ -4,9 +4,9 @@
     <div class="container formulario-layout">
         <div class="formulario-apresentacao">
             <%- include('../partials/assinatura-academica') %>
-            <span class="destaque">Conta Google confirmada</span>
+            <span class="destaque">Cadastro com Google</span>
             <h1>Complete seu perfil.</h1>
-            <p>Isso acontece somente no primeiro acesso. Depois, você poderá entrar diretamente pelo Google.</p>
+            <p>Ao salvar o perfil, enviaremos um código ao seu e-mail. Digite o código para concluir o primeiro acesso.</p>
         </div>
 
         <form class="formulario bloco" action="/cadastro/google" method="post">
@@ -44,7 +44,7 @@
                 </select>
             <% } %>
 
-            <button class="btn btn-primario btn-largura" type="submit">Salvar e acessar</button>
+            <button class="btn btn-primario btn-largura" type="submit">Salvar e receber código</button>
         </form>
     </div>
 </section>
