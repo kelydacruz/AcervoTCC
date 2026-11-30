@@ -5,7 +5,6 @@ const IdeiaSchema = new mongoose.Schema({
     tema: { type: String, required: true, trim: true, minlength: 2, maxlength: 100 },
     descricao: { type: String, required: true, trim: true, minlength: 20, maxlength: 2000 },
     curso: { type: String, trim: true, maxlength: 100 },
-    linkProjeto: { type: String, trim: true, maxlength: 2048 },
     areaPersonalizada: { type: Boolean, default: false },
     area: { type: String, trim: true, maxlength: 100 },
     dificuldade: {

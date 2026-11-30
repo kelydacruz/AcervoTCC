@@ -1,7 +1,7 @@
 import { obterId, usuarioEhAdmin } from './permissoes.js';
 import { textoComTamanho } from '../services/validacao.js';
 
-import { dadosPublicacao, linkValido } from '../services/publicacao.js';
+import { dadosArea } from '../services/publicacao.js';
 
 // Regras e validações do domínio, sem acesso à requisição ou à resposta HTTP.
 export function dadosDoFormulario(body) {
@@ -9,7 +9,7 @@ export function dadosDoFormulario(body) {
         titulo: String(body.titulo || '').trim(),
         tema: String(body.tema || '').trim(),
         descricao: String(body.descricao || '').trim(),
-        ...dadosPublicacao(body),
+        ...dadosArea(body),
         dificuldade: ['Iniciante', 'Intermediária', 'Avançada'].includes(body.dificuldade)
             ? body.dificuldade
             : 'Intermediária',
@@ -20,7 +20,6 @@ export function validarDados(dados, areas) {
     if (!textoComTamanho(dados.titulo, 3, 180)) return 'Informe um título entre 3 e 180 caracteres.';
     if (!textoComTamanho(dados.tema, 2, 100)) return 'Informe o tema da ideia.';
     if (!textoComTamanho(dados.descricao, 20, 2000)) return 'A descrição deve ter entre 20 e 2.000 caracteres.';
-    if (!linkValido(dados.linkProjeto)) return 'Informe um link válido começando com https:// ou http://.';
     if (dados.areaPersonalizada && !textoComTamanho(dados.area, 2, 100)) return 'Informe a outra área (2 a 100 caracteres).';
     if (!dados.areaPersonalizada && dados.area !== 'Outros' && !areas.some((area) => area.nome === dados.area)) return 'Selecione uma área cadastrada ou a opção Outros.';
     return '';

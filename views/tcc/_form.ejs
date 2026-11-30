@@ -25,6 +25,12 @@
 
     <%- include('../partials/area-publicacao', { tipo: 'tcc' }) %>
 
+    <div class="campo campo-completo">
+        <label for="linkProjeto">Link do projeto (opcional)</label>
+        <input type="url" id="linkProjeto" name="linkProjeto" maxlength="2048" placeholder="https://" value="<%= dados.linkProjeto || '' %>">
+        <small class="ajuda-campo">O acesso ao site ou repositório depende das permissões definidas lá.</small>
+    </div>
+
     <div class="campo">
         <label for="turmaCadastro">Turma *</label>
         <% const turmaSelecionada = idTexto(dados.turmaCadastro || dados.turmaCadastroId); %>
