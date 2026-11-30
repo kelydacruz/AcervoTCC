@@ -8,7 +8,7 @@ import { separarLista } from '../services/texto.js';
 import { obterId, usuarioEhAdmin, usuarioEhDono } from './permissoes.js';
 import { textoComTamanho } from '../services/validacao.js';
 
-import { dadosPublicacao, linkValido } from '../services/publicacao.js';
+import { dadosArea, linkValido } from '../services/publicacao.js';
 
 // Regras e validações do domínio, sem acesso à requisição ou à resposta HTTP.
 export function usuarioInstitucional(usuario) {
@@ -79,7 +79,8 @@ export function dadosDoFormulario(body, arquivo, contexto) {
         resumo: String(body.resumo || '').trim(),
         curso: contexto.curso?.nome || '',
         cursoCadastro: obterId(contexto.curso) || null,
-        ...dadosPublicacao(body),
+        ...dadosArea(body),
+        linkProjeto: String(body.linkProjeto || '').trim(),
         turma: turma ? `${turma.nome} — ${turma.ano}` : '',
         turmaCadastro: obterId(turma) || null,
         orientador: contexto.orientador?.nome || '',

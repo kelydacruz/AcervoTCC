@@ -1,10 +1,9 @@
-export function dadosPublicacao(body) {
+export function dadosArea(body) {
     const areaPersonalizada = body.area === '__outra__';
     const area = areaPersonalizada ? body.outraArea : body.area;
     return {
         area: String(area || '').trim().replace(/\s+/g, ' '),
         areaPersonalizada,
-        linkProjeto: String(body.linkProjeto || '').trim(),
     };
 }
 

@@ -366,6 +366,7 @@ test('mostra cursos e turmas do administrador e aponta cada campo inválido do T
     assert.equal(formulario.status, 200);
     const htmlFormulario = await formulario.text();
     assert.match(htmlFormulario, /Técnico em Informática/);
+    assert.match(htmlFormulario, /name="linkProjeto"/);
     assert.match(htmlFormulario, /3º ano — 2025/);
 
     const incompleto = await enviarFormulario('/tcc/add', {
@@ -918,7 +919,7 @@ test('edição mantém o endereço do TCC e os dados após rejeição pelo filtr
     assert.ok(html.includes(`value="${tcc.area}" selected`));
 });
 
-test('mantém a área e o link da ideia na edição e atualiza as sugestões administrativas', async () => {
+test('mantém a área da ideia na edição e atualiza as sugestões administrativas', async () => {
     const aluno = await entrar('aluna@exemplo.com', '123456');
     const admin = await entrarAdmin();
     const dados = {
@@ -931,7 +932,9 @@ test('mantém a área e o link da ideia na edição e atualiza as sugestões adm
     const detalhes = criacao.headers.get('location').split('?')[0];
     const id = detalhes.split('/').pop();
     const ler = async (url, cookie) => (await requisicao(url, { headers: { cookie } })).text();
-    assert.match(await ler(detalhes, aluno), /href="https:\/\/example.org\/proposta"/);
+    assert.doesNotMatch(await ler('/ideia/add', aluno), /name="linkProjeto"/);
+    assert.doesNotMatch(await ler('/ideia/edt/' + id, aluno), /name="linkProjeto"/);
+    assert.doesNotMatch(await ler(detalhes, aluno), /href="https:\/\/example.org\/proposta"/);
     assert.match(await ler('/ideia/edt/' + id, aluno), /value="Desenho universal"/);
     assert.match(await ler('/admin/areas', admin), /Desenho universal — 1 publicação/);
     assert.equal((await enviarFormulario('/ideia/edt/' + id, { ...dados, outraArea: '' }, aluno)).status, 400);

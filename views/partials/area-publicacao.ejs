@@ -20,8 +20,3 @@
     <label for="outraArea">Qual é a área <%= ehTcc ? 'do seu trabalho' : 'da sua ideia' %>?</label>
     <input id="outraArea" name="outraArea" minlength="2" maxlength="100" value="<%= nomeDigitado || '' %>">
 </div>
-<div class="campo campo-completo">
-    <label for="linkProjeto"><%= ehTcc ? 'Link do projeto' : 'Link de referência' %> (opcional)</label>
-    <input type="url" id="linkProjeto" name="linkProjeto" maxlength="2048" placeholder="https://" value="<%= dados.linkProjeto || '' %>">
-    <% if (ehTcc) { %><small class="ajuda-campo">O acesso ao site ou repositório depende das permissões definidas lá.</small><% } %>
-</div>
