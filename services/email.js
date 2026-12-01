@@ -16,7 +16,41 @@ function configuracaoEmail() {
     };
 }
 
+function usarGmail() {
+    return Boolean(process.env.GMAIL_CLIENT_ID || process.env.GMAIL_CLIENT_SECRET || process.env.GMAIL_REFRESH_TOKEN);
+}
+
+async function enviarPeloGmail(mensagem) {
+    const respostaToken = await fetch('https://oauth2.googleapis.com/token', {
+        method: 'POST',
+        signal: AbortSignal.timeout(15000),
+        body: new URLSearchParams({
+            grant_type: 'refresh_token',
+            client_id: process.env.GMAIL_CLIENT_ID,
+            client_secret: process.env.GMAIL_CLIENT_SECRET,
+            refresh_token: process.env.GMAIL_REFRESH_TOKEN,
+        }),
+    });
+    if (!respostaToken.ok) throw new Error('Gmail: falha ao renovar a autorização (' + respostaToken.status + ').');
+    const { access_token } = await respostaToken.json();
+    if (!access_token) throw new Error('Gmail: token de acesso ausente.');
+
+    const gerador = nodemailer.createTransport({ streamTransport: true, buffer: true, newline: 'windows' });
+    const { message } = await gerador.sendMail(mensagem);
+    const resposta = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
+        method: 'POST',
+        signal: AbortSignal.timeout(15000),
+        headers: { Authorization: 'Bearer ' + access_token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ raw: message.toString('base64url') }),
+    });
+    if (!resposta.ok) throw new Error('Gmail: falha ao enviar o código (' + resposta.status + ').');
+}
+
 export function emailConfigurado() {
+    if (usarGmail()) {
+        return Boolean(process.env.GMAIL_CLIENT_ID && process.env.GMAIL_CLIENT_SECRET
+            && process.env.GMAIL_REFRESH_TOKEN && process.env.EMAIL_FROM);
+    }
     return Boolean(
         process.env.SMTP_HOST
         && process.env.SMTP_USER
@@ -54,7 +88,7 @@ export async function enviarCodigoEmail({ destino, codigo, minutosValidade, recu
         'Se você não fez essa solicitação, ignore esta mensagem.',
     ].join('\n\n');
 
-    await obterTransportador().sendMail({
+    const mensagem = {
         from: remetente,
         to: destino,
         subject: assunto,
@@ -68,5 +102,11 @@ export async function enviarCodigoEmail({ destino, codigo, minutosValidade, recu
                 <p style="color:#64748b">Se você não fez essa solicitação, ignore esta mensagem.</p>
             </div>
         `,
-    });
+    };
+
+    if (usarGmail() && emailConfigurado()) {
+        await enviarPeloGmail(mensagem);
+    } else {
+        await obterTransportador().sendMail(mensagem);
+    }
 }
