@@ -71,3 +71,8 @@
 @media (max-width: 600px) {
     .elementos-abstratos { max-width: 260px; }
 }
+
+.atalho-painel { border-top: 1px solid var(--linha); }
+.atalho-painel .container { display: flex; justify-content: flex-end; }
+.atalho-painel a { display: inline-flex; align-items: center; gap: .5rem; min-height: 36px; font-weight: 700; }
+.atalho-painel a:hover, .atalho-painel a[aria-current="page"] { text-decoration: underline; }

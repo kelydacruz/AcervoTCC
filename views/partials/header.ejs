@@ -75,6 +75,16 @@
                 <% } %>
             </div>
         </div>
+        <% if (usuario) { %>
+            <% const destinoPainel = usuario.perfil === 'admin' ? '/admin' : '/painel'; %>
+            <div class="atalho-painel">
+                <div class="container">
+                    <a href="<%= destinoPainel %>" <%- caminhoAtual === destinoPainel ? 'aria-current="page"' : '' %>>
+                        Área do usuário <span aria-hidden="true">→</span>
+                    </a>
+                </div>
+            </div>
+        <% } %>
     </header>
 
     <% if (modoDemo) { %>
