@@ -147,3 +147,9 @@ document.querySelectorAll('.opcoes-areas details').forEach((seletor) => {
         }
     });
 });
+
+document.addEventListener('click', (evento) => {
+    document.querySelectorAll('.filtros .opcoes-areas details[open]').forEach((seletor) => {
+        if (!seletor.contains(evento.target)) seletor.open = false;
+    });
+});

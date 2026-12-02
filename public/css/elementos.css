@@ -71,3 +71,22 @@
 @media (max-width: 600px) {
     .elementos-abstratos { max-width: 260px; }
 }
+
+.filtros .campo { min-width: 0; }
+.filtros .opcoes-areas legend { margin-bottom: .35rem; font-size: .8rem; font-weight: 600; }
+.filtros .opcoes-areas details { position: relative; }
+.filtros .opcoes-areas summary { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 42px; list-style: none; }
+.filtros .opcoes-areas summary::-webkit-details-marker { display: none; }
+.filtros .opcoes-areas summary span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.filtros .opcoes-areas summary::after { content: ''; flex: none; width: .45rem; height: .45rem; border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(45deg); }
+.filtros .opcoes-areas details[open] summary::after { transform: rotate(225deg); }
+.filtros .opcoes-areas .lista-areas {
+    position: absolute; z-index: 5; top: calc(100% + .35rem); left: 0;
+    width: max(100%, 17rem); max-width: calc(100vw - 4rem); padding: .5rem .75rem;
+    background: var(--branco); border: 1px solid var(--linha); border-radius: 8px; box-shadow: var(--sombra);
+}
+.filtros .opcoes-areas label { min-height: 2rem; margin: 0; }
+.filtros .opcoes-areas input[type="checkbox"] { flex: none; }
+@media (max-width: 700px) {
+    .filtros .opcoes-areas .lista-areas { width: 100%; max-width: none; }
+}
