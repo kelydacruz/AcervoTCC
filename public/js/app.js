@@ -133,3 +133,17 @@ document.querySelectorAll('input[type="password"]').forEach((campo) => {
     });
     atualizarBotao();
 });
+
+document.querySelectorAll('.opcoes-areas details').forEach((seletor) => {
+    const resumo = seletor.querySelector('summary span');
+    seletor.addEventListener('change', () => {
+        const marcadas = Array.from(seletor.querySelectorAll('input:checked'));
+        resumo.textContent = marcadas.map((campo) => campo.labels[0].textContent.trim()).join(', ') || 'Selecionar áreas';
+    });
+    seletor.addEventListener('keydown', (evento) => {
+        if (evento.key === 'Escape' && seletor.open) {
+            seletor.open = false;
+            seletor.querySelector('summary').focus();
+        }
+    });
+});
