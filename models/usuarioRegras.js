@@ -1,3 +1,4 @@
+import { listaAreas } from '../services/publicacao.js';
 import { listarAreasAtuacao } from './areaOperacoes.js';
 import { listarCursos } from './cursoOperacoes.js';
 import { normalizarTexto } from '../services/texto.js';
@@ -11,7 +12,7 @@ export function dadosCadastro(body, emailForcado = '', perfilForcado = '') {
         email,
         perfil: perfilForcado || perfilPeloEmail(email),
         curso: String(body.curso || '').trim(),
-        areaAtuacao: String(body.areaAtuacao || '').trim(),
+        areaAtuacao: listaAreas(body.areaAtuacao),
     };
 }
 
@@ -43,10 +44,10 @@ export function validarCadastro(dados, opcoes = null) {
     if (dados.perfil === 'aluno' && opcoes && !opcaoValida(dados.curso, opcoes.cursos)) {
         return 'Selecione um curso cadastrado pela administração.';
     }
-    if (dados.perfil === 'professor' && !textoComTamanho(dados.areaAtuacao, 2, 100)) {
+    if (dados.perfil === 'professor' && !listaAreas(dados.areaAtuacao).length) {
         return 'Informe a área de atuação do professor.';
     }
-    if (dados.perfil === 'professor' && opcoes && !opcaoValida(dados.areaAtuacao, opcoes.areas)) {
+    if (dados.perfil === 'professor' && opcoes && listaAreas(dados.areaAtuacao).some((nome) => !opcaoValida(nome, opcoes.areas))) {
         return 'Selecione uma área de atuação cadastrada pela administração.';
     }
     return '';

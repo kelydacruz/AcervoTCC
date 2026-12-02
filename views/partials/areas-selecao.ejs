@@ -1,0 +1,9 @@
+<fieldset class="opcoes-areas" id="<%= campo %>">
+    <legend><%= titulo %></legend>
+    <% opcoes.forEach((nome) => { %>
+        <label><input type="checkbox" name="<%= campo %>" value="<%= nome %>" <%= selecionadas.includes(nome) ? 'checked' : '' %>> <%= nome %></label>
+    <% }) %>
+    <% if (typeof permitirOutra !== 'undefined' && permitirOutra) { %>
+        <label><input id="area-personalizada" type="checkbox" name="area" value="__outra__" <%= outra ? 'checked' : '' %>> Outra área</label>
+    <% } %>
+</fieldset>

@@ -20,7 +20,7 @@ const UsuarioSchema = new mongoose.Schema({
     removido: { type: Boolean, default: false },
     motivoBloqueio: { type: String, trim: true, maxlength: 500, default: '' },
     curso: { type: String, trim: true, maxlength: 100, default: '' },
-    areaAtuacao: { type: String, trim: true, maxlength: 100, default: '' },
+    areaAtuacao: [{ type: String, trim: true, maxlength: 100 }],
 }, { timestamps: true });
 
 export default mongoose.models.Usuario || mongoose.model('Usuario', UsuarioSchema);

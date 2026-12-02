@@ -1,3 +1,4 @@
+import { listaAreas } from '../services/publicacao.js';
 import { atualizarDadosPerfilUsuario, buscarUsuarioPorId } from '../models/usuarioOperacoes.js';
 import { buscarIdeiaReservadaPeloAluno } from '../models/ideiaOperacoes.js';
 import { listarAreasAtuacao } from '../models/areaOperacoes.js';
@@ -17,20 +18,23 @@ function dadosValidos(usuario, dados, opcoes) {
     if (usuario.perfil === 'aluno' && !opcaoValida(dados.curso, opcoes.cursos)) {
         return 'Selecione um curso cadastrado pela administração.';
     }
-    if (usuario.perfil === 'professor' && !textoComTamanho(dados.areaAtuacao, 2, 100)) {
+    if (usuario.perfil === 'professor' && !listaAreas(dados.areaAtuacao).length) {
         return 'Informe a área de atuação do professor.';
     }
-    if (usuario.perfil === 'professor' && !opcaoValida(dados.areaAtuacao, opcoes.areas)) {
+    if (usuario.perfil === 'professor' && listaAreas(dados.areaAtuacao).some((nome) => !opcaoValida(nome, opcoes.areas))) {
         return 'Selecione uma área de atuação cadastrada pela administração.';
     }
     return '';
 }
 
-async function opcoesPerfil() {
+async function opcoesPerfil(usuario) {
     const [cursos, areas] = await Promise.all([
         listarCursos({ somenteAtivos: true }),
         listarAreasAtuacao({ somenteAtivas: true }),
     ]);
+    for (const nome of listaAreas(usuario.areaAtuacao)) {
+        if (!opcaoValida(nome, areas)) areas.push({ nome });
+    }
     return { cursos, areas };
 }
 
@@ -40,7 +44,7 @@ export default class PerfilController {
             try {
                 const usuario = await buscarUsuarioPorId(req.session.usuario.id);
                 if (!usuario) return res.redirect('/entrar');
-                const opcoes = await opcoesPerfil();
+                const opcoes = await opcoesPerfil(usuario);
                 const ideiaEmDesenvolvimento = usuario.perfil === 'aluno'
                     ? await buscarIdeiaReservadaPeloAluno(req.session.usuario.id)
                     : null;
@@ -61,14 +65,14 @@ export default class PerfilController {
             try {
                 const usuario = await buscarUsuarioPorId(req.session.usuario.id);
                 if (!usuario) return res.redirect('/entrar');
-                const opcoes = await opcoesPerfil();
+                const opcoes = await opcoesPerfil(usuario);
                 const ideiaEmDesenvolvimento = usuario.perfil === 'aluno'
                     ? await buscarIdeiaReservadaPeloAluno(req.session.usuario.id)
                     : null;
                 const dados = {
                     nome: String(req.body.nome || '').trim(),
                     curso: String(req.body.curso || '').trim(),
-                    areaAtuacao: String(req.body.areaAtuacao || '').trim(),
+                    areaAtuacao: listaAreas(req.body.areaAtuacao),
                 };
                 const erro = dadosValidos(usuario, dados, opcoes);
                 if (erro) {

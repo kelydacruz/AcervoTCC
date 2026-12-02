@@ -48,7 +48,8 @@ async function enviarFormulario(caminho, dados, cookie = '') {
     return requisicao(caminho, {
         method: 'POST',
         headers: { 'content-type': 'application/x-www-form-urlencoded', cookie: sessao.cookie },
-        body: new URLSearchParams({ ...dados, _csrf: sessao.token }),
+        body: new URLSearchParams(Object.entries({ ...dados, _csrf: sessao.token }).flatMap(([nome, valor]) =>
+            [valor].flat().map((item) => [nome, item]))),
     });
 }
 
@@ -684,13 +685,15 @@ test('ideias usam áreas ativas da administração e preservam cadastro anterior
     const aluno = await entrar('aluna@exemplo.com', '123456');
     const formulario = await requisicao('/ideia/add', { headers: { cookie: aluno } });
     const html = await formulario.text();
-    assert.match(html, /Área relacionada/);
+    assert.match(html, /Áreas \(marque uma ou mais\)/);
     assert.match(html, /Sustentabilidade comunitária/);
     assert.doesNotMatch(html, /Curso relacionado/);
-    const resposta = await enviarFormulario('/ideia/add', { titulo: 'Projeto de sustentabilidade', tema: 'Comunidade', descricao: 'Uma proposta para melhorar a sustentabilidade e a organização da comunidade.', area: 'Sustentabilidade comunitária', dificuldade: 'Iniciante' }, aluno);
+    const resposta = await enviarFormulario('/ideia/add', { titulo: 'Projeto de sustentabilidade', tema: 'Comunidade', descricao: 'Uma proposta para melhorar a sustentabilidade e a organização da comunidade.', area: ['Banco de dados', 'Sustentabilidade comunitária'], dificuldade: 'Iniciante' }, aluno);
     assert.equal(resposta.status, 302);
     const filtrada = await requisicao('/ideia/lst?area=' + encodeURIComponent('Sustentabilidade comunitária'), { headers: { cookie: aluno } });
     assert.match(await filtrada.text(), /Projeto de sustentabilidade/);
+    const detalhes = await requisicao(resposta.headers.get('location'), { headers: { cookie: aluno } });
+    assert.match(await detalhes.text(), /Banco de dados, Sustentabilidade comunitária/);
 });
 
 test('resumo administrativo ignora removidos e mantém contas apenas bloqueadas', async () => {
@@ -915,8 +918,8 @@ test('edição mantém o endereço do TCC e os dados após rejeição pelo filtr
     assert.ok(html.includes(`action="${caminho}"`));
     assert.ok(html.includes(`href="/tcc/detalhes/${tcc.id}"`));
     assert.match(html, /termo não permitido/);
-    assert.match(html, /<select id="area"/);
-    assert.ok(html.includes(`value="${tcc.area}" selected`));
+    assert.match(html, /<fieldset class="opcoes-areas" id="area"/);
+    assert.ok(html.includes(`value="${tcc.area}" checked`));
 });
 
 test('mantém a área da ideia na edição e atualiza as sugestões administrativas', async () => {

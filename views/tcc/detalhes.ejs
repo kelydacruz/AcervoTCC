@@ -62,7 +62,7 @@
             <h2>Informações do trabalho</h2>
             <dl class="lista-dados">
                 <div><dt>Curso</dt><dd><%= tcc.curso %></dd></div>
-                <div><dt>Área</dt><dd><%= tcc.area %></dd></div>
+                <div><dt>Área</dt><dd><%= listaAreas(tcc.area).join(', ') %></dd></div>
                 <div><dt>Turma</dt><dd><%= tcc.turma %></dd></div>
                 <div><dt>Ano</dt><dd><%= tcc.ano %></dd></div>
                 <div><dt>Orientador</dt><dd><%= tcc.orientadorUsuario?.nome || tcc.orientador %></dd></div>

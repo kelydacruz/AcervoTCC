@@ -58,7 +58,7 @@ function atualizarCamposDoPerfil() {
     const professor = email.endsWith(`@${dominioProfessor}`);
 
     campoCurso.required = aluno;
-    campoArea.required = professor;
+    campoArea.disabled = !professor;
     if (grupoAluno) grupoAluno.hidden = !aluno;
     if (grupoProfessor) grupoProfessor.hidden = !professor;
 
@@ -91,10 +91,10 @@ filtrarTurmasDoCurso();
 
 const campoOutraArea = document.getElementById('campo-outra-area');
 if (campoOutraArea) {
-    const area = document.getElementById('area');
+    const area = document.getElementById('area-personalizada');
     const outraArea = document.getElementById('outraArea');
     function atualizarOutraArea() {
-        const mostrar = area.value === '__outra__';
+        const mostrar = area.checked;
         campoOutraArea.hidden = !mostrar;
         outraArea.disabled = !mostrar;
         outraArea.required = mostrar;

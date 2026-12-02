@@ -1,3 +1,4 @@
+import { areasParaEdicao, listaAreas } from '../services/publicacao.js';
 import {
     atualizarIdeia,
     buscarIdeiaPorId,
@@ -17,10 +18,10 @@ import { comentarioValido } from '../services/validacao.js';
 
 import { dadosDoFormulario, validarDados, autorId, podeVisualizar } from '../models/ideiaRegras.js';
 
-async function renderFormulario(res, pagina, status, erro, dados) {
+async function renderFormulario(res, pagina, status, erro, dados, original) {
     const areas = await listarAreasAtuacao({ somenteAtivas: true });
     return res.status(status).render(`ideia/${pagina}`, {
-        title: pagina === 'add' ? 'Publicar ideia' : 'Editar ideia', erro, dados, areas,
+        title: pagina === 'add' ? 'Publicar ideia' : 'Editar ideia', erro, dados, areas: areasParaEdicao(areas, original),
     });
 }
 
@@ -36,7 +37,7 @@ export default class IdeiaController {
                     : (['interna', 'externa'].includes(req.query.origem) ? req.query.origem : 'interna');
                 const filtros = {
                     q: req.query.q,
-                    area: req.query.area,
+                    area: listaAreas(req.query.area),
                     status: req.query.status,
                     dificuldade: req.query.dificuldade,
                     origem,
@@ -50,7 +51,7 @@ export default class IdeiaController {
                 return res.render(`${caminhoBase}lst`, {
                     title: colaborador ? 'Minhas ideias' : 'Banco de ideias',
                     ideias,
-                    areas: [...new Set([...areasCadastradas.map((area) => area.nome), ...ideias.map((ideia) => ideia.area).filter(Boolean), filtros.area || 'Outros'])],
+                    areas: [...new Set([...areasCadastradas.map((area) => area.nome), ...ideias.flatMap((ideia) => listaAreas(ideia.area)), ...filtros.area, 'Outros'])],
                     filtros,
                     colaborador,
                 });
@@ -103,7 +104,7 @@ export default class IdeiaController {
             const dados = dadosDoFormulario(req.body);
             try {
                 const areas = await listarAreasAtuacao({ somenteAtivas: true });
-                validarConteudo(dados.area, dados.titulo, dados.tema, dados.descricao);
+                validarConteudo(...dados.area, dados.titulo, dados.tema, dados.descricao);
                 const erroDados = validarDados(dados, areas);
                 if (erroDados) return renderFormulario(res, 'add', 400, erroDados, req.body);
 
@@ -133,7 +134,7 @@ export default class IdeiaController {
                 if (!usuarioEhDono(req.session.usuario, ideia) || ideia.status !== 'Disponível') {
                     return res.redirect(`/ideia/detalhes/${req.params.id}?mensagem=Esta ideia não está disponível para edição.`);
                 }
-                return renderFormulario(res, 'edt', 200, '', ideia);
+                return renderFormulario(res, 'edt', 200, '', ideia, ideia);
             } catch (erro) {
                 return next(erro);
             }
@@ -141,16 +142,17 @@ export default class IdeiaController {
 
         this.edt = async (req, res, next) => {
             const dados = dadosDoFormulario(req.body);
+            let ideia;
             try {
-                const ideia = await buscarIdeiaPorId(req.params.id);
+                ideia = await buscarIdeiaPorId(req.params.id);
                 if (!ideia) return res.status(404).render('404', { title: 'Ideia não encontrada' });
                 if (!usuarioEhDono(req.session.usuario, ideia) || ideia.status !== 'Disponível') {
                     return res.redirect(`/ideia/detalhes/${req.params.id}?mensagem=Esta ideia não está disponível para edição.`);
                 }
                 const areas = await listarAreasAtuacao({ somenteAtivas: true });
-                validarConteudo(dados.area, dados.titulo, dados.tema, dados.descricao);
-                const erroDados = validarDados(dados, areas);
-                if (erroDados) return renderFormulario(res, 'edt', 400, erroDados, { ...ideia, ...req.body });
+                validarConteudo(...dados.area, dados.titulo, dados.tema, dados.descricao);
+                const erroDados = validarDados(dados, areasParaEdicao(areas, ideia));
+                if (erroDados) return renderFormulario(res, 'edt', 400, erroDados, { ...req.body, id: obterId(ideia) }, ideia);
 
                 await atualizarIdeia(req.params.id, {
                     ...dados,
@@ -159,7 +161,7 @@ export default class IdeiaController {
                 if (ideia.origem === 'externa') await notificarAdministradores(req.session.usuario.id, `Ideia externa reenviada para análise: “${dados.titulo}”.`, '/admin/ideias/externas');
                 return res.redirect(`/ideia/detalhes/${req.params.id}?mensagem=Ideia atualizada com sucesso.`);
             } catch (erro) {
-                if (erro.message.includes('termo não permitido')) return renderFormulario(res, 'edt', 400, erro.message, req.body);
+                if (erro.message.includes('termo não permitido')) return renderFormulario(res, 'edt', 400, erro.message, { ...req.body, id: obterId(ideia) }, ideia);
                 return next(erro);
             }
         };

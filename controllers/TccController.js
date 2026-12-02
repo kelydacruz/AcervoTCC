@@ -1,3 +1,4 @@
+import { listaAreas } from '../services/publicacao.js';
 import { resumirTecnologias } from '../models/tecnologias.js';
 import {
     atualizarTcc,
@@ -31,7 +32,7 @@ import {
 async function renderFormulario(res, pagina, status, erro, dados, alunoId, erros = {}) {
     const tccAtual = pagina === 'edt' ? await buscarTccDoAluno(alunoId) : null;
     const opcoes = await opcoesFormulario(alunoId, tccAtual);
-    if (tccAtual) dados = { ...tccAtual, semTecnologias: false, ...dados, id: obterId(tccAtual) };
+    if (tccAtual) dados = { ...tccAtual, semTecnologias: false, area: [], areaPersonalizada: false, outraArea: '', ...dados, id: obterId(tccAtual) };
     return res.status(status).render(`tcc/${pagina}`, {
         title: pagina === 'add' ? 'Enviar TCC' : 'Editar TCC',
         erro,
@@ -55,7 +56,7 @@ export default class TccController {
                     q: req.query.q,
                     curso: req.query.curso,
                     ano: req.query.ano,
-                    area: req.query.area,
+                    area: listaAreas(req.query.area),
                     orientador: req.query.orientador,
                     ordem: req.query.ordem || 'recentes',
                     usuario: req.session.usuario || null,
@@ -64,7 +65,7 @@ export default class TccController {
                 const opcoes = {
                     cursos: [...new Set(todos.map((tcc) => tcc.curso))].sort(),
                     anos: [...new Set(todos.map((tcc) => tcc.ano))].sort((a, b) => b - a),
-                    areas: [...new Set(todos.map((tcc) => tcc.area).filter(Boolean))].sort(),
+                    areas: [...new Set(todos.flatMap((tcc) => listaAreas(tcc.area)))].sort(),
                     orientadores: [...new Set(todos.map((tcc) => tcc.orientador))].sort(),
                 };
                 return res.render(`${caminhoBase}lst`, { title: 'TCCs publicados', tccs, filtros, opcoes, grafico: resumirTecnologias(tccs) });
@@ -124,7 +125,7 @@ export default class TccController {
 
                 const contexto = await contextoDoFormulario(req.body, req.session.usuario.id);
                 const dados = dadosDoFormulario(req.body, req.file, contexto);
-                validarConteudo(dados.area, dados.titulo, dados.tema, dados.resumo, dados.palavrasChave.join(' '), dados.tecnologias.join(' '));
+                validarConteudo(...dados.area, dados.titulo, dados.tema, dados.resumo, dados.palavrasChave.join(' '), dados.tecnologias.join(' '));
                 const erros = validarDados(dados, contexto);
                 if (Object.keys(erros).length) {
                     return renderFormulario(res, 'add', 400, primeiraMensagem(erros), req.body, req.session.usuario.id, erros);
@@ -174,7 +175,7 @@ export default class TccController {
 
                 const contexto = await contextoDoFormulario(req.body, req.session.usuario.id, tcc);
                 const dados = dadosDoFormulario(req.body, req.file, contexto);
-                validarConteudo(dados.area, dados.titulo, dados.tema, dados.resumo, dados.palavrasChave.join(' '), dados.tecnologias.join(' '));
+                validarConteudo(...dados.area, dados.titulo, dados.tema, dados.resumo, dados.palavrasChave.join(' '), dados.tecnologias.join(' '));
                 const erros = validarDados(dados, contexto);
                 if (Object.keys(erros).length) {
                     return renderFormulario(res, 'edt', 400, primeiraMensagem(erros), req.body, req.session.usuario.id, erros);

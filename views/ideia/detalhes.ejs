@@ -32,7 +32,7 @@
         <h2>Descrição da ideia</h2>
         <p class="resumo"><%= ideia.descricao %></p>
         <dl class="lista-dados lista-dados-compacta">
-            <div><dt>Área relacionada</dt><dd><%= ideia.area || 'Não informada (cadastro anterior)' %></dd></div>
+            <div><dt>Área relacionada</dt><dd><%= listaAreas(ideia.area).join(', ') || 'Não informada (cadastro anterior)' %></dd></div>
             <div><dt>Status</dt><dd><%= ideia.status %></dd></div>
             <div><dt>Dificuldade</dt><dd><%= ideia.dificuldade %></dd></div>
             <div><dt>Origem</dt><dd><%= (ideia.origem || 'interna') === 'externa' ? 'Colaborador externo' : 'Comunidade escolar' %></dd></div>

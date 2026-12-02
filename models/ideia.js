@@ -6,7 +6,8 @@ const IdeiaSchema = new mongoose.Schema({
     descricao: { type: String, required: true, trim: true, minlength: 20, maxlength: 2000 },
     curso: { type: String, trim: true, maxlength: 100 },
     areaPersonalizada: { type: Boolean, default: false },
-    area: { type: String, trim: true, maxlength: 100 },
+    area: [{ type: String, trim: true, maxlength: 100 }],
+    outraArea: { type: String, default: '', maxlength: 100 },
     dificuldade: {
         type: String,
         enum: ['Iniciante', 'Intermediária', 'Avançada'],

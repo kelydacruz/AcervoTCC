@@ -1,19 +1,12 @@
 <%
     const ehTcc = tipo === 'tcc';
-    const areaCadastrada = areas.some((item) => item.nome === dados.area);
-    const outra = dados.area === '__outra__' || (dados.area && !areaCadastrada && dados.area !== 'Outros');
-    const nomeDigitado = dados.area === '__outra__' ? dados.outraArea : (outra ? dados.area : '');
+    const opcoes = areas.map((item) => item.nome);
+    const selecionadas = listaAreas(dados.area);
+    const nomeDigitado = dados.outraArea || (dados.areaPersonalizada ? selecionadas.at(-1) : '');
+    const outra = selecionadas.includes('__outra__') || (dados.areaPersonalizada && !opcoes.includes(nomeDigitado));
 %>
 <div class="campo">
-    <label for="area"><%= ehTcc ? 'Área do conhecimento' : 'Área relacionada' %> *</label>
-    <select id="area" name="area" required aria-invalid="<%= ehTcc && erros.area ? 'true' : 'false' %>">
-        <option value="">Selecione a área</option>
-        <% areas.forEach((area) => { %>
-            <option value="<%= area.nome %>" <%= dados.area === area.nome ? 'selected' : '' %>><%= area.nome %></option>
-        <% }) %>
-        <% if (dados.area === 'Outros' && !areaCadastrada) { %><option selected>Outros</option><% } %>
-        <option value="__outra__" <%= outra ? 'selected' : '' %>>Outra área</option>
-    </select>
+    <%- include('areas-selecao', { campo: 'area', titulo: 'Áreas (marque uma ou mais) *', opcoes, selecionadas, permitirOutra: true, outra }) %>
     <% if (ehTcc && erros.area) { %><small class="erro-campo"><%= erros.area %></small><% } %>
 </div>
 <div class="campo" id="campo-outra-area">

@@ -25,13 +25,7 @@
             <input id="q" type="search" name="q" value="<%= filtros.q || '' %>" placeholder="Título, tema ou descrição">
         </div>
         <div class="campo">
-            <label for="area">Área</label>
-            <select id="area" name="area">
-                <option value="">Todos</option>
-                <% areas.forEach((area) => { %>
-                    <option value="<%= area %>" <%= filtros.area === area ? 'selected' : '' %>><%= area %></option>
-                <% }) %>
-            </select>
+            <%- include('../partials/areas-selecao', { campo: 'area', titulo: 'Filtrar por áreas', opcoes: areas, selecionadas: listaAreas(filtros.area) }) %>
         </div>
         <div class="campo">
             <label for="status">Status</label>

@@ -1,3 +1,4 @@
+import { listaAreas } from '../services/publicacao.js';
 // Consultas e alterações de usuários. O esquema dos campos fica em usuario.js.
 import Usuario from './usuario.js';
 import { usuarios, novoId } from '../data/mock.js';
@@ -140,7 +141,7 @@ export async function atualizarDadosPerfilUsuario(usuarioId, dados) {
     const atualizacao = {
         nome: String(dados.nome || '').trim(),
         curso: String(dados.curso || '').trim(),
-        areaAtuacao: String(dados.areaAtuacao || '').trim(),
+        areaAtuacao: listaAreas(dados.areaAtuacao),
     };
     if (usandoMongo()) {
         if (!idValido(usuarioId)) return null;

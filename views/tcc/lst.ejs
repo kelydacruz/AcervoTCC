@@ -38,13 +38,7 @@
             </select>
         </div>
         <div class="campo">
-            <label for="area">Área</label>
-            <select id="area" name="area">
-                <option value="">Todas</option>
-                <% opcoes.areas.forEach((area) => { %>
-                    <option value="<%= area %>" <%= filtros.area === area ? 'selected' : '' %>><%= area %></option>
-                <% }) %>
-            </select>
+            <%- include('../partials/areas-selecao', { campo: 'area', titulo: 'Filtrar por áreas', opcoes: opcoes.areas, selecionadas: listaAreas(filtros.area) }) %>
         </div>
         <div class="campo">
             <label for="orientador">Orientador</label>

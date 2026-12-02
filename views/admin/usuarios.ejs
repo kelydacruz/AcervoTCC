@@ -17,7 +17,7 @@
                     <tr>
                         <td><strong><%= item.nome %></strong><small><%= item.email %></small></td>
                         <td><span class="status status-<%= item.perfil %>"><%= item.perfil %></span></td>
-                        <td><%= item.curso || item.areaAtuacao || 'Administração' %></td>
+                        <td><%= item.curso || listaAreas(item.areaAtuacao).join(', ') || 'Administração' %></td>
                         <td><%= item.ativo === false ? 'Bloqueado' : 'Ativo' %><% if (item.ativo === false && item.motivoBloqueio) { %><small><%= item.motivoBloqueio %></small><% } %></td>
                         <td>
                             <% if (idTexto(item) !== usuario.id) { %>

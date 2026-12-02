@@ -1,3 +1,4 @@
+import { listaAreas } from './services/publicacao.js';
 import { prepararCsrf, validarCsrf } from './middleware/csrf.js';
 import 'dotenv/config';
 import express from 'express';
@@ -111,6 +112,7 @@ app.use((req, res, next) => {
     next();
 });
 
+app.locals.listaAreas = listaAreas;
 app.locals.formatarData = (data) => new Intl.DateTimeFormat('pt-BR').format(new Date(data));
 app.locals.formatarNumero = (valor) => new Intl.NumberFormat('pt-BR').format(Number(valor) || 0);
 app.locals.idTexto = (valor) => String(valor?.id || valor?._id || valor || '');

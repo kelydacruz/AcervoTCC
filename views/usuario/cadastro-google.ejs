@@ -35,13 +35,7 @@
             <% } %>
 
             <% if (dados.perfil === 'professor') { %>
-                <label for="areaAtuacao">Área de atuação *</label>
-                <select id="areaAtuacao" name="areaAtuacao" required>
-                    <option value="">Selecione sua área</option>
-                    <% (areas || []).forEach((area) => { %>
-                        <option value="<%= area.nome %>" <%= dados.areaAtuacao === area.nome ? 'selected' : '' %>><%= area.nome %></option>
-                    <% }) %>
-                </select>
+                <%- include('../partials/areas-selecao', { campo: 'areaAtuacao', titulo: 'Áreas de atuação (marque uma ou mais) *', opcoes: areas.map((item) => item.nome), selecionadas: listaAreas(dados.areaAtuacao) }) %>
             <% } %>
 
             <button class="btn btn-primario btn-largura" type="submit">Salvar e receber código</button>

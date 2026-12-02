@@ -50,7 +50,7 @@
         <select id="orientadorUsuario" name="orientadorUsuario" required>
             <option value="">Selecione</option>
             <% professores.forEach((professor) => { %>
-                <option value="<%= idTexto(professor) %>" <%= orientadorSelecionado === idTexto(professor) ? 'selected' : '' %>><%= professor.nome %> — <%= professor.areaAtuacao || 'Professor' %></option>
+                <option value="<%= idTexto(professor) %>" <%= orientadorSelecionado === idTexto(professor) ? 'selected' : '' %>><%= professor.nome %> — <%= listaAreas(professor.areaAtuacao).join(', ') || 'Professor' %></option>
             <% }) %>
         </select>
         <% if (!professores.length) { %><small class="ajuda-campo">Nenhum professor confirmado está disponível. Peça à administração para conferir os cadastros.</small><% } %>

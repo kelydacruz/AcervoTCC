@@ -1,3 +1,4 @@
+import { listaAreas } from '../services/publicacao.js';
 // Persistência e estados das ideias. As regras do formulário ficam em ideiaRegras.js.
 import Ideia from './ideia.js';
 import Comentario from './comentario.js';
@@ -43,7 +44,7 @@ export async function listarIdeias({
             filtros.$or = [{ titulo: termo }, { tema: termo }, { descricao: termo }];
         }
         if (curso) filtros.curso = curso;
-        if (area) filtros.area = area;
+        if (listaAreas(area).length) filtros.area = { $in: listaAreas(area) };
         if (status) filtros.status = status;
         if (dificuldade) filtros.dificuldade = dificuldade;
         if (origem) filtros.origem = origem;
@@ -69,7 +70,7 @@ export async function listarIdeias({
                 && (!autorId || ideia.autorId === String(autorId))
                 && (!termo || texto.includes(termo))
                 && (!curso || ideia.curso === curso)
-                && (!area || ideia.area === area)
+                && (!listaAreas(area).length || listaAreas(ideia.area).some((nome) => listaAreas(area).some((filtro) => normalizarTexto(filtro) === normalizarTexto(nome))))
                 && (!status || ideia.status === status)
                 && (!dificuldade || ideia.dificuldade === dificuldade)
                 && (!origem || (ideia.origem || 'interna') === origem);

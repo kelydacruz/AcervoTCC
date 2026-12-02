@@ -1,3 +1,4 @@
+import { listaAreas } from '../services/publicacao.js';
 import AreaAtuacao from './areaAtuacao.js';
 import Tcc from './tcc.js';
 import Ideia from './ideia.js';
@@ -51,12 +52,13 @@ export async function excluirAreaAtuacao(id) {
 export async function listarAreasSugeridas(areas) {
     const publicacoes = usandoMongo()
         ? (await Promise.all([Ideia, Tcc].map((modelo) =>
-            modelo.find({ areaPersonalizada: true }).select('area').lean()))).flat()
+            modelo.find({ areaPersonalizada: true }).select('area outraArea').lean()))).flat()
         : [...ideias, ...tccs].filter((item) => item.areaPersonalizada);
 
     const cadastradas = new Set(areas.map((item) => normalizarTexto(item.nome)));
     const sugestoes = new Map();
-    for (const { area } of publicacoes) {
+    for (const publicacao of publicacoes) {
+        const area = publicacao.outraArea || listaAreas(publicacao.area).at(-1);
         const chave = normalizarTexto(area);
         if (!chave || cadastradas.has(chave)) continue;
         const item = sugestoes.get(chave) || { nome: area, total: 0 };

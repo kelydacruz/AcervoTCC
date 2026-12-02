@@ -1,3 +1,4 @@
+import { listaAreas } from '../services/publicacao.js';
 // Persistência dos TCCs. Validação de publicação e visibilidade ficam em tccRegras.js.
 import Tcc from './tcc.js';
 import Ideia from './ideia.js';
@@ -36,7 +37,9 @@ export async function listarTccs({
         }
         if (curso) filtros.curso = new RegExp(`^${escaparRegex(curso)}$`, 'i');
         if (ano) filtros.ano = Number(ano);
-        if (area) filtros.area = new RegExp(`^${escaparRegex(area)}$`, 'i');
+        if (listaAreas(area).length) {
+            filtros.area = { $in: listaAreas(area).map((nome) => new RegExp(`^${escaparRegex(nome)}$`, 'i')) };
+        }
         if (orientador) filtros.orientador = new RegExp(`^${escaparRegex(orientador)}$`, 'i');
 
         const ordenacoes = {
@@ -75,7 +78,7 @@ export async function listarTccs({
                 && (!termo || texto.includes(termo))
                 && (!curso || normalizarTexto(tcc.curso) === normalizarTexto(curso))
                 && (!ano || String(tcc.ano) === String(ano))
-                && (!area || normalizarTexto(tcc.area) === normalizarTexto(area))
+                && (!listaAreas(area).length || listaAreas(tcc.area).some((nome) => listaAreas(area).some((filtro) => normalizarTexto(filtro) === normalizarTexto(nome))))
                 && (!orientador || normalizarTexto(tcc.orientador) === normalizarTexto(orientador));
         })
         .map(preencherPublicacaoDemo);
@@ -268,6 +271,6 @@ export async function listarTccsRelacionados(tcc, limite = 3) {
 
     return todos
         .filter((item) => String(item.id || item._id) !== idAtual)
-        .filter((item) => item.curso === tcc.curso || item.area === tcc.area)
+        .filter((item) => item.curso === tcc.curso || listaAreas(item.area).some((nome) => listaAreas(tcc.area).includes(nome)))
         .slice(0, limite);
 }

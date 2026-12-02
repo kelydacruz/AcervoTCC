@@ -8,7 +8,7 @@ import { separarLista } from '../services/texto.js';
 import { obterId, usuarioEhAdmin, usuarioEhDono } from './permissoes.js';
 import { textoComTamanho } from '../services/validacao.js';
 
-import { dadosArea, linkValido } from '../services/publicacao.js';
+import { dadosArea, erroAreas, areasParaEdicao, linkValido } from '../services/publicacao.js';
 
 // Regras e validações do domínio, sem acesso à requisição ou à resposta HTTP.
 export function usuarioInstitucional(usuario) {
@@ -43,10 +43,7 @@ export async function opcoesFormulario(alunoId, tccAtual = null) {
     const cursosAtivos = new Set(todosCursos.filter((curso) => curso.ativo).map(obterId));
     const turmas = todasTurmas.filter((turma) => obterId(turma) === turmaAtual
         || (turma.ativo && cursosAtivos.has(obterId(turma.curso || turma.cursoId))));
-    const areas = [...areasAtivas];
-    if (tccAtual?.area && !tccAtual.areaPersonalizada && !areas.some((area) => area.nome === tccAtual.area)) {
-        areas.push({ nome: tccAtual.area, historica: true });
-    }
+    const areas = areasParaEdicao(areasAtivas, tccAtual);
     return { professores, cursos, turmas, areas, ideiaEmDesenvolvimento };
 }
 
@@ -63,12 +60,11 @@ export async function contextoDoFormulario(body, alunoId, tccAtual = null) {
         || opcoes.turmas.find((item) => item.nome === String(body.turma || '').trim())
         || null;
     const orientador = opcoes.professores.find((professor) => obterId(professor) === String(body.orientadorUsuario || '')) || null;
-    const area = opcoes.areas.find((item) => item.nome === String(body.area || '').trim()) || null;
     const ideiaId = String(body.ideiaOrigem || '');
     const ideia = ideiaId && obterId(opcoes.ideiaEmDesenvolvimento) === ideiaId
         ? opcoes.ideiaEmDesenvolvimento
         : null;
-    return { ...opcoes, curso, turma, orientador, area, ideia };
+    return { ...opcoes, curso, turma, orientador, ideia };
 }
 
 export function dadosDoFormulario(body, arquivo, contexto) {
@@ -107,10 +103,10 @@ export function validarDados(dados, contexto) {
     if (!textoComTamanho(dados.resumo, 30, 3000)) erros.resumo = 'O resumo deve ter entre 30 e 3.000 caracteres.';
     if (!contexto.curso) erros.cursoCadastro = 'Selecione um curso cadastrado pela administração.';
     if (!linkValido(dados.linkProjeto)) erros.linkProjeto = 'Informe um link válido começando com https:// ou http://.';
-    if (dados.areaPersonalizada && !textoComTamanho(dados.area, 2, 100)) erros.area = 'Informe a outra área (2 a 100 caracteres).';
     if (!dados.tecnologias.length && !dados.semTecnologias) erros.tecnologias = 'Informe uma tecnologia ou marque Não se aplica.';
     if (dados.tecnologias.length && dados.semTecnologias) erros.tecnologias = 'Escolha entre informar tecnologias e marcar Não se aplica.';
-    if (!dados.areaPersonalizada && !contexto.area) erros.area = 'Selecione uma área cadastrada pela administração.';
+    const erroArea = erroAreas(dados, contexto.areas);
+    if (erroArea) erros.area = erroArea;
     if (contexto.turma && (!Number.isInteger(dados.ano) || dados.ano < 1980 || dados.ano > new Date().getFullYear())) erros.turmaCadastro = 'Selecione uma turma do ano atual ou de anos anteriores.';
     if (!contexto.turma) erros.turmaCadastro = 'Selecione uma turma cadastrada pela administração.';
     if (contexto.turma && contexto.curso
