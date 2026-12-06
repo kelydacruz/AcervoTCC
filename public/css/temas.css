@@ -104,3 +104,5 @@ input::placeholder, textarea::placeholder { color: var(--texto-suave); opacity: 
     .acoes-usuario { margin-left: auto; }
     .tema-botao { width: 40px; height: 40px; }
 }
+
+#aviso-spam strong { color: var(--azul); }
