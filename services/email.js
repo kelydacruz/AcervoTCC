@@ -80,7 +80,10 @@ function obterTransportador() {
 export async function enviarCodigoEmail({ destino, codigo, minutosValidade, recuperacao = false }) {
     const remetente = process.env.EMAIL_FROM;
     const assunto = recuperacao ? 'Redefinição de senha do AcervoTCC' : 'Código de acesso ao AcervoTCC';
-    const motivo = recuperacao ? 'Recebemos um pedido para redefinir sua senha do AcervoTCC.' : 'Recebemos uma tentativa de acesso à sua conta no AcervoTCC.';
+    const titulo = recuperacao ? 'Redefina sua senha' : 'Confirme seu acesso';
+    const motivo = recuperacao
+        ? 'Digite o código abaixo na tela de recuperação de senha do AcervoTCC.'
+        : 'Digite o código abaixo na tela de confirmação do AcervoTCC.';
     const texto = [
         motivo,
         `Seu código é: ${codigo}`,
@@ -94,12 +97,17 @@ export async function enviarCodigoEmail({ destino, codigo, minutosValidade, recu
         subject: assunto,
         text: texto,
         html: `
-            <div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#14213d">
-                <h1 style="font-size:22px;color:#12377a">${recuperacao ? 'Redefina sua senha' : 'Confirme seu acesso'}</h1>
-                <p>${motivo}</p>
-                <p style="font-size:32px;font-weight:800;letter-spacing:8px;color:#1d4ed8">${codigo}</p>
-                <p>O código expira em ${minutosValidade} minutos e só pode ser utilizado uma vez.</p>
-                <p style="color:#64748b">Se você não fez essa solicitação, ignore esta mensagem.</p>
+            <div lang="pt-BR" style="margin:0;padding:20px 12px;background:#edf4ef;font-family:Arial,sans-serif;color:#193b30">
+                <div style="max-width:480px;margin:auto;border:1px solid #cbded4;border-radius:14px;background:#ffffff">
+                    <div style="padding:18px 24px;background:#174d3c;color:#ffffff;border-radius:13px 13px 0 0;font-size:22px;font-weight:bold">Acervo<span style="color:#a3e8c7">TCC</span></div>
+                    <div style="padding:24px">
+                        <h1 style="margin:0 0 12px;font-size:23px">${titulo}</h1>
+                        <p style="margin:0;line-height:1.5">${motivo}</p>
+                        <p style="margin:20px 0;padding:16px 4px;border:1px solid #cbded4;border-radius:10px;background:#ecf7f0;color:#164e3b;text-align:center;font:bold 30px monospace;letter-spacing:4px">${codigo}</p>
+                        <p style="margin:0;line-height:1.5">O código vale por <strong>${minutosValidade} minutos</strong> e só pode ser usado uma vez.</p>
+                        <p style="margin:18px 0 0;color:#50665b;font-size:14px;line-height:1.5">Se você não fez essa solicitação, ignore esta mensagem.</p>
+                    </div>
+                </div>
             </div>
         `,
     };
