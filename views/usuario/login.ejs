@@ -38,13 +38,9 @@
             <% if (googleClientId) { %>
                 <div class="separador-login"><span>ou</span></div>
                 <div class="google-login">
-                    <div id="g_id_onload"
-                        data-client_id="<%= googleClientId %>"
-                        data-callback="receberCredencialGoogle"
-                        data-nonce="<%= googleNonce %>"
-                        data-auto_prompt="false"></div>
-                    <div id="botao-login-google"></div>
+                    <div id="botao-login-google" data-client-id="<%= googleClientId %>" data-nonce="<%= googleNonce %>"></div>
                 </div>
+                <p id="estado-google" role="status" aria-live="polite"></p>
             <% } %>
 
             <p class="ajuda-form">Ainda não possui conta? <a href="/cadastro">Cadastre-se</a>.</p>
@@ -57,8 +53,8 @@
 <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <input id="credencial-google" name="credential" type="hidden">
     </form>
+    <script src="https://accounts.google.com/gsi/client" defer></script>
     <script src="/public/js/google-login.js" defer></script>
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
 <% } %>
 
 <%- include('../partials/footer') %>

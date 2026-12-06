@@ -1,32 +1,40 @@
-window.receberCredencialGoogle = function receberCredencialGoogle(resposta) {
-    const formulario = document.querySelector('#form-google');
-    const campoCredencial = document.querySelector('#credencial-google');
+const botaoGoogle = document.getElementById('botao-login-google');
+const estadoGoogle = document.getElementById('estado-google');
+const identidadeGoogle = window.google?.accounts?.id;
 
-    if (!formulario || !campoCredencial || !resposta?.credential) return;
-    campoCredencial.value = resposta.credential;
-    formulario.submit();
-};
+function receberCredencialGoogle(resposta) {
+    if (!resposta?.credential) {
+        estadoGoogle.textContent = 'O Google não confirmou a conta. Clique no botão para tentar novamente.';
+        return;
+    }
+    estadoGoogle.textContent = 'Conta selecionada. Aguarde enquanto verificamos seu acesso.';
+    document.getElementById('credencial-google').value = resposta.credential;
+    document.getElementById('form-google').submit();
+}
 
-let larguraBotaoGoogle = 0;
-
-function renderizarBotaoGoogle() {
-    const botao = document.querySelector('#botao-login-google');
-    const largura = Math.min(240, Math.floor(botao?.getBoundingClientRect().width || 0));
-
-    if (!botao || !largura || largura === larguraBotaoGoogle || !window.google?.accounts?.id) return;
-
-    larguraBotaoGoogle = largura;
-    botao.replaceChildren();
-    window.google.accounts.id.renderButton(botao, {
+if (identidadeGoogle) {
+    identidadeGoogle.initialize({
+        client_id: botaoGoogle.dataset.clientId,
+        nonce: botaoGoogle.dataset.nonce,
+        callback: receberCredencialGoogle,
+        auto_select: false,
+    });
+    identidadeGoogle.renderButton(botaoGoogle, {
         type: 'standard',
         shape: 'rectangular',
         theme: 'outline',
         text: 'continue_with',
         size: 'large',
         logo_alignment: 'left',
-        width: largura,
+        width: Math.min(240, botaoGoogle.clientWidth || 240),
+        click_listener: () => {
+            estadoGoogle.textContent = 'Escolha uma conta na janela do Google. Se a janela fechar sem concluir, clique novamente para tentar.';
+        },
     });
+} else {
+    estadoGoogle.textContent = 'Não foi possível carregar o login do Google. Atualize a página para tentar novamente.';
 }
 
-window.addEventListener('load', renderizarBotaoGoogle, { once: true });
-window.addEventListener('resize', renderizarBotaoGoogle);
+window.addEventListener('pageshow', (evento) => {
+    if (evento.persisted) window.location.reload();
+});
