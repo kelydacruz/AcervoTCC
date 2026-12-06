@@ -4,7 +4,7 @@
         <% const marcadas = opcoes.filter((nome) => selecionadas.includes(nome)); %>
         <% if (typeof permitirOutra !== 'undefined' && permitirOutra && outra) marcadas.push('Outra área'); %>
         <summary><span><%= marcadas.join(', ') || 'Selecionar áreas' %></span></summary>
-        <div class="lista-areas">
+        <div class="lista-areas" role="group" aria-label="Opções de áreas">
             <% opcoes.forEach((nome) => { %>
                 <label><input type="checkbox" name="<%= campo %>" value="<%= nome %>" <%= selecionadas.includes(nome) ? 'checked' : '' %>> <%= nome %></label>
             <% }) %>
