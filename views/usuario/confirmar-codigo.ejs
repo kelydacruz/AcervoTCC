@@ -12,12 +12,18 @@
             <% if (erro) { %><div class="erro-form" role="alert"><%= erro %></div><% } %>
             <% if (mensagemCodigo) { %><div class="sucesso-form" role="status"><%= mensagemCodigo %></div><% } %>
 
+            <aside class="bloco" id="aviso-spam">
+                <strong>O código ainda não apareceu?</strong>
+                <p>Confira a pasta <strong>Spam ou Lixo eletrônico</strong> e procure por <strong>AcervoTCC</strong> antes de solicitar outro código.</p>
+            </aside>
+
             <label for="codigo">Código de confirmação</label>
             <input id="codigo"
                 class="campo-codigo"
                 name="codigo"
                 inputmode="numeric"
                 autocomplete="one-time-code"
+                aria-describedby="aviso-spam"
                 pattern="[0-9]{6}"
                 minlength="6"
                 maxlength="6"
@@ -30,7 +36,6 @@
 
         <form class="reenvio-codigo" action="/confirmar-codigo/reenviar" method="post">
 <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-            <span>Não encontrou o código? Confira a pasta de spam ou lixo eletrônico.</span>
             <button class="btn btn-texto" type="submit">Enviar outro código</button>
         </form>
         <a class="voltar-login" href="/entrar">Voltar para o login</a>
