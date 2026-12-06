@@ -12,11 +12,6 @@
             <% if (erro) { %><div class="erro-form" role="alert"><%= erro %></div><% } %>
             <% if (mensagemCodigo) { %><div class="sucesso-form" role="status"><%= mensagemCodigo %></div><% } %>
 
-            <aside class="bloco" id="aviso-spam">
-                <strong>O código ainda não apareceu?</strong>
-                <p>Confira a pasta <strong>Spam ou Lixo eletrônico</strong> e procure por <strong>AcervoTCC</strong> antes de solicitar outro código.</p>
-            </aside>
-
             <label for="codigo">Código de confirmação</label>
             <input id="codigo"
                 class="campo-codigo"
@@ -30,6 +25,7 @@
                 placeholder="000000"
                 autofocus
                 required>
+            <small id="aviso-spam" class="ajuda-campo">Não recebeu? Confira a pasta de spam ou lixo eletrônico.</small>
 
             <button class="btn btn-primario btn-largura" type="submit">Confirmar e entrar</button>
         </form>
