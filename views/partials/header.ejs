@@ -49,6 +49,17 @@
                     <% } %>
                 <% } %>
                 <a class="<%= caminhoAtual === '/sobre' ? 'ativo' : '' %>" href="/sobre">Sobre</a>
+                <div class="menu-conta-mobile">
+                    <% if (usuario) { %>
+                        <a href="/perfil">Meu perfil</a>
+                        <form action="/sair" method="post">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <button type="submit">Sair</button>
+                        </form>
+                    <% } else { %>
+                        <a href="/cadastro">Criar conta</a>
+                    <% } %>
+                </div>
             </nav>
 
             <div class="acoes-usuario">

@@ -5,17 +5,26 @@ function fecharMenu() {
     if (!menu || !botaoMenu) return;
     menu.classList.remove('aberto');
     botaoMenu.setAttribute('aria-expanded', 'false');
+    botaoMenu.setAttribute('aria-label', 'Abrir menu');
 }
 
 botaoMenu?.addEventListener('click', () => {
     const menuAberto = menu.classList.toggle('aberto');
     botaoMenu.setAttribute('aria-expanded', String(menuAberto));
+    botaoMenu.setAttribute('aria-label', menuAberto ? 'Fechar menu' : 'Abrir menu');
 });
 
 menu?.querySelectorAll('a').forEach((link) => link.addEventListener('click', fecharMenu));
 
 document.addEventListener('keydown', (evento) => {
-    if (evento.key === 'Escape') fecharMenu();
+    if (evento.key === 'Escape' && menu?.classList.contains('aberto')) {
+        fecharMenu();
+        botaoMenu.focus();
+    }
+});
+
+document.addEventListener('click', (evento) => {
+    if (menu && !menu.contains(evento.target) && !botaoMenu?.contains(evento.target)) fecharMenu();
 });
 
 document.querySelectorAll('form[data-confirm]').forEach((formulario) => {
