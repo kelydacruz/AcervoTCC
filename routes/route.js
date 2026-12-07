@@ -9,6 +9,7 @@ router.get('/', controle.home);
 router.get('/painel', somenteAutenticado, controle.painel);
 router.get('/aprender', somenteAutenticado, controle.aprender);
 router.get('/sobre', controle.sobre);
+router.get('/configuracoes', (req, res) => res.render('configuracoes', { title: 'Configurações' }));
 router.get('/saude', controle.saude);
 
 export default router;

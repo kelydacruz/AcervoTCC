@@ -49,6 +49,7 @@
                     <% } %>
                 <% } %>
                 <a class="<%= caminhoAtual === '/sobre' ? 'ativo' : '' %>" href="/sobre">Sobre</a>
+                <a href="/configuracoes" class="<%= caminhoAtual === '/configuracoes' ? 'ativo' : '' %>" <%- caminhoAtual === '/configuracoes' ? 'aria-current="page"' : '' %>>Configurações</a>
                 <div class="menu-conta-mobile">
                     <% if (usuario) { %>
                         <a href="/perfil">Meu perfil</a>
@@ -63,9 +64,6 @@
             </nav>
 
             <div class="acoes-usuario">
-                <button id="abrir-leitura" type="button" aria-haspopup="dialog" aria-controls="painel-leitura" aria-label="Acessibilidade" title="Acessibilidade" hidden>
-                    <span aria-hidden="true">Aa</span><span class="leitura-nome">Acessibilidade</span>
-                </button>
                 <button class="tema-botao" type="button" data-alternar-tema
                     aria-label="Tema escuro" aria-pressed="false" title="Ativar tema escuro" hidden>
                     <svg class="icone tema-lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 13.2A9 9 0 0 1 10.8 3.2 9 9 0 1 0 20.8 13.2Z"/></svg>
@@ -93,23 +91,6 @@
             </div>
         </div>
     </header>
-    <dialog id="painel-leitura" aria-labelledby="titulo-leitura">
-        <form method="dialog" class="leitura-topo">
-            <h2 id="titulo-leitura">Acessibilidade</h2>
-            <button aria-label="Fechar ajustes de acessibilidade" autofocus>×</button>
-        </form>
-        <fieldset>
-            <legend>Tamanho do texto</legend>
-            <div class="leitura-tamanhos">
-                <% for (const tamanho of [100, 125, 150, 200]) { %>
-                    <label><input type="radio" name="escala-leitura" value="<%= tamanho %>"><span><%= tamanho %>%</span></label>
-                <% } %>
-            </div>
-        </fieldset>
-        <label class="leitura-opcao"><span>Alto contraste</span><input type="checkbox" id="alto-contraste"></label>
-        <label class="leitura-opcao"><span>Ocultar ilustrações decorativas</span><input type="checkbox" id="leitura-simples"></label>
-        <button type="button" class="leitura-restaurar">Restaurar padrão</button>
-    </dialog>
 
     <% if (modoDemo) { %>
         <div class="aviso-demo">

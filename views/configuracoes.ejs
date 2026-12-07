@@ -1,0 +1,41 @@
+<%- include('partials/header') %>
+<section class="container ajustes" id="ajustes">
+    <h1>Configurações</h1>
+    <p>Personalize a leitura do AcervoTCC neste navegador.</p>
+    <noscript>Ative o JavaScript para ajustar estas preferências.</noscript>
+    <div class="ajustes-controles" hidden>
+        <section class="ajuste-cartao">
+            <h2 id="titulo-fonte">Tamanho do texto</h2>
+            <div class="ajuste-tamanhos" role="radiogroup" aria-labelledby="titulo-fonte">
+                <% for (const [valor, nome] of [[100, 'Padrão'], [125, 'Grande'], [150, 'Maior'], [200, 'Máximo']]) { %>
+                    <label><input type="radio" name="tamanho" value="<%= valor %>"><span><strong><%= nome %></strong><small><%= valor %>%</small></span></label>
+                <% } %>
+            </div>
+            <p class="ajuste-previa"><small>Prévia do texto</small>Encontre trabalhos e ideias para o seu próximo projeto.</p>
+        </section>
+        <% const grupos = [
+            ['Acessibilidade visual', [
+                ['contraste', 'Alto contraste', 'Usa um fundo escuro e realça textos, bordas e links.'],
+                ['foco', 'Destacar foco', 'Reforça o contorno do item selecionado ao navegar com o teclado.'],
+                ['simples', 'Interface simplificada', 'Oculta ilustrações decorativas para facilitar a leitura.']
+            ]],
+            ['Movimento', [
+                ['movimento', 'Reduzir animações', 'Desativa transições e rolagem suave no site.']
+            ]]
+        ]; %>
+        <% for (const [titulo, opcoes] of grupos) { %>
+            <section class="ajuste-cartao">
+                <h2><%= titulo %></h2>
+                <% for (const [chave, nome, descricao] of opcoes) { %>
+                    <label class="ajuste-linha">
+                        <span><strong id="nome-<%= chave %>"><%= nome %></strong><small id="descricao-<%= chave %>"><%= descricao %></small></span>
+                        <input type="checkbox" role="switch" data-ajuste="<%= chave %>" aria-labelledby="nome-<%= chave %>" aria-describedby="descricao-<%= chave %>">
+                    </label>
+                <% } %>
+            </section>
+        <% } %>
+        <button class="btn btn-secundario" type="button" id="restaurar-ajustes">Restaurar preferências padrão</button>
+        <span class="sr-only" role="status" id="estado-ajustes"></span>
+    </div>
+</section>
+<%- include('partials/footer') %>

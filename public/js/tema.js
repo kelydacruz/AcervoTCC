@@ -54,54 +54,46 @@
 })();
 
 (() => {
-    const pagina = document.documentElement;
     const chave = 'acervotcc-leitura';
-    let tamanho = '100';
-    let contraste = false;
-    let simples = false;
+    const padrao = { tamanho: '100', contraste: false, simples: false, foco: false, movimento: false };
+    const atributos = { contraste: 'data-alto-contraste', simples: 'data-leitura-simples', foco: 'data-destacar-foco', movimento: 'data-reduzir-movimento' };
+    const preferencias = { ...padrao };
     try {
         const salvo = JSON.parse(localStorage.getItem(chave));
-        if (['125', '150', '200'].includes(salvo?.tamanho)) tamanho = salvo.tamanho;
-        contraste = salvo?.contraste === true;
-        simples = salvo?.simples === true;
-    } catch { /* As preferências também funcionam sem armazenamento. */ }
+        if (['125', '150', '200'].includes(salvo?.tamanho)) preferencias.tamanho = salvo.tamanho;
+        for (const opcao of Object.keys(atributos)) preferencias[opcao] = salvo?.[opcao] === true;
+    } catch { /* O site também funciona com armazenamento bloqueado. */ }
 
     function aplicar() {
-        pagina.dataset.tamanho = tamanho;
-        pagina.toggleAttribute('data-alto-contraste', contraste);
-        pagina.toggleAttribute('data-leitura-simples', simples);
+        document.documentElement.dataset.tamanho = preferencias.tamanho;
+        for (const [opcao, atributo] of Object.entries(atributos)) {
+            document.documentElement.toggleAttribute(atributo, preferencias[opcao]);
+        }
+    }
+    function salvar() {
+        aplicar();
+        try { localStorage.setItem(chave, JSON.stringify(preferencias)); } catch { /* Vale nesta página. */ }
     }
     aplicar();
     document.addEventListener('DOMContentLoaded', () => {
-        const painel = document.querySelector('#painel-leitura');
-        const abrir = document.querySelector('#abrir-leitura');
-        if (!abrir || !painel?.showModal) return;
-        const altoContraste = painel.querySelector('#alto-contraste');
-        const leituraSimples = painel.querySelector('#leitura-simples');
-
-        function atualizarControles() {
-            painel.querySelector('input[value="' + tamanho + '"]').checked = true;
-            altoContraste.checked = contraste;
-            leituraSimples.checked = simples;
+        const painel = document.querySelector('.ajustes-controles');
+        if (!painel) return;
+        function preencher() {
+            painel.querySelector('input[value="' + preferencias.tamanho + '"]').checked = true;
+            for (const campo of painel.querySelectorAll('[data-ajuste]')) campo.checked = preferencias[campo.dataset.ajuste];
         }
-        function salvar() {
-            aplicar();
-            try { localStorage.setItem(chave, JSON.stringify({ tamanho, contraste, simples })); } catch { /* Vale nesta página. */ }
-        }
-        atualizarControles();
-        abrir.hidden = false;
-        abrir.addEventListener('click', () => painel.showModal());
-        painel.addEventListener('change', () => {
-            tamanho = painel.querySelector('input[name="escala-leitura"]:checked').value;
-            contraste = altoContraste.checked;
-            simples = leituraSimples.checked;
+        preencher();
+        painel.hidden = false;
+        painel.addEventListener('change', ({ target }) => {
+            if (target.name === 'tamanho') preferencias.tamanho = target.value;
+            else if (target.dataset.ajuste in atributos) preferencias[target.dataset.ajuste] = target.checked;
             salvar();
         });
-        painel.querySelector('.leitura-restaurar').addEventListener('click', () => {
-            tamanho = '100';
-            contraste = simples = false;
-            atualizarControles();
+        painel.querySelector('#restaurar-ajustes').addEventListener('click', () => {
+            Object.assign(preferencias, padrao);
+            preencher();
             salvar();
+            painel.querySelector('#estado-ajustes').textContent = 'Preferências padrão restauradas.';
         });
     });
 })();
