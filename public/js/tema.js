@@ -58,30 +58,50 @@
     const chave = 'acervotcc-leitura';
     let tamanho = '100';
     let contraste = false;
+    let simples = false;
     try {
         const salvo = JSON.parse(localStorage.getItem(chave));
-        if (['125', '150'].includes(salvo?.tamanho)) tamanho = salvo.tamanho;
+        if (['125', '150', '200'].includes(salvo?.tamanho)) tamanho = salvo.tamanho;
         contraste = salvo?.contraste === true;
+        simples = salvo?.simples === true;
     } catch { /* As preferências também funcionam sem armazenamento. */ }
 
     function aplicar() {
         pagina.dataset.tamanho = tamanho;
         pagina.toggleAttribute('data-alto-contraste', contraste);
+        pagina.toggleAttribute('data-leitura-simples', simples);
     }
     aplicar();
     document.addEventListener('DOMContentLoaded', () => {
-        const painel = document.querySelector('.preferencias-leitura');
-        if (!painel) return;
-        const fonte = painel.querySelector('#tamanho-leitura');
+        const painel = document.querySelector('#painel-leitura');
+        const abrir = document.querySelector('#abrir-leitura');
+        if (!abrir || !painel?.showModal) return;
         const altoContraste = painel.querySelector('#alto-contraste');
-        fonte.value = tamanho;
-        altoContraste.checked = contraste;
-        painel.hidden = false;
-        painel.addEventListener('change', () => {
-            tamanho = fonte.value;
-            contraste = altoContraste.checked;
+        const leituraSimples = painel.querySelector('#leitura-simples');
+
+        function atualizarControles() {
+            painel.querySelector('input[value="' + tamanho + '"]').checked = true;
+            altoContraste.checked = contraste;
+            leituraSimples.checked = simples;
+        }
+        function salvar() {
             aplicar();
-            try { localStorage.setItem(chave, JSON.stringify({ tamanho, contraste })); } catch { /* Vale nesta página. */ }
+            try { localStorage.setItem(chave, JSON.stringify({ tamanho, contraste, simples })); } catch { /* Vale nesta página. */ }
+        }
+        atualizarControles();
+        abrir.hidden = false;
+        abrir.addEventListener('click', () => painel.showModal());
+        painel.addEventListener('change', () => {
+            tamanho = painel.querySelector('input[name="escala-leitura"]:checked').value;
+            contraste = altoContraste.checked;
+            simples = leituraSimples.checked;
+            salvar();
+        });
+        painel.querySelector('.leitura-restaurar').addEventListener('click', () => {
+            tamanho = '100';
+            contraste = simples = false;
+            atualizarControles();
+            salvar();
         });
     });
 })();
