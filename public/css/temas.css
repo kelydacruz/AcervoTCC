@@ -32,6 +32,7 @@
     border: 1px solid var(--linha); border-radius: 50%;
     background: var(--branco); color: var(--azul);
 }
+.link-configuracoes[aria-current="page"] { background: var(--azul-claro); border-color: currentColor; }
 .tema-botao:hover { background: var(--azul-claro); }
 .tema-sol { display: none; }
 [data-tema="escuro"] .tema-sol { display: block; }
