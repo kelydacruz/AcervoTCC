@@ -52,3 +52,36 @@
         aplicarTema();
     });
 })();
+
+(() => {
+    const pagina = document.documentElement;
+    const chave = 'acervotcc-leitura';
+    let tamanho = '100';
+    let contraste = false;
+    try {
+        const salvo = JSON.parse(localStorage.getItem(chave));
+        if (['125', '150'].includes(salvo?.tamanho)) tamanho = salvo.tamanho;
+        contraste = salvo?.contraste === true;
+    } catch { /* As preferências também funcionam sem armazenamento. */ }
+
+    function aplicar() {
+        pagina.dataset.tamanho = tamanho;
+        pagina.toggleAttribute('data-alto-contraste', contraste);
+    }
+    aplicar();
+    document.addEventListener('DOMContentLoaded', () => {
+        const painel = document.querySelector('.preferencias-leitura');
+        if (!painel) return;
+        const fonte = painel.querySelector('#tamanho-leitura');
+        const altoContraste = painel.querySelector('#alto-contraste');
+        fonte.value = tamanho;
+        altoContraste.checked = contraste;
+        painel.hidden = false;
+        painel.addEventListener('change', () => {
+            tamanho = fonte.value;
+            contraste = altoContraste.checked;
+            aplicar();
+            try { localStorage.setItem(chave, JSON.stringify({ tamanho, contraste })); } catch { /* Vale nesta página. */ }
+        });
+    });
+})();

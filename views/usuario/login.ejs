@@ -1,14 +1,10 @@
 <%- include('../partials/header') %>
 
 <section class="secao secao-formulario">
-    <div class="container formulario-layout">
-        <div class="formulario-apresentacao">
-            <%- include('../partials/assinatura-academica') %>
-            <span class="destaque">Bem-vindo de volta</span>
-            <h1>Seu próximo projeto<br>começa aqui.</h1>
-            <p>Acompanhe seu TCC, consulte as revisões do orientador e descubra novas ideias. Entre com sua senha ou sua conta Google.</p>
-
-
+    <div class="container acesso-centralizado">
+        <form class="formulario bloco" action="/entrar" method="post">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <h1>Entrar</h1>
             <% if (modoDemo) { %>
                 <div class="credenciais-demo">
                     <strong>Contas para testar</strong>
@@ -19,11 +15,6 @@
                     <span>No modo demonstração, o código por e-mail é dispensado.</span>
                 </div>
             <% } %>
-        </div>
-
-        <form class="formulario bloco" action="/entrar" method="post">
-<input type="hidden" name="_csrf" value="<%= csrfToken %>">
-            <h2>Entrar</h2>
             <% if (erro) { %><div class="erro-form" role="alert"><%= erro %></div><% } %>
 
             <label for="email">E-mail</label>

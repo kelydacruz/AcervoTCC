@@ -106,3 +106,23 @@ input::placeholder, textarea::placeholder { color: var(--texto-suave); opacity: 
 }
 
 #aviso-spam strong { color: var(--azul); }
+
+.acesso-centralizado { max-width: 30rem; margin-inline: auto; }
+.acesso-centralizado h1 { font-size: 1.75rem; margin: 0 0 1rem; }
+.preferencias-leitura { padding-block: .4rem; }
+.preferencias-leitura summary { width: fit-content; margin-left: auto; cursor: pointer; font-size: .9rem; }
+.controles-leitura { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 1rem; padding-block: .6rem; }
+.controles-leitura label { display: flex; align-items: center; gap: .5rem; }
+.controles-leitura input { width: auto; }
+html[data-tamanho="125"] { font-size: 125%; }
+html[data-tamanho="150"] { font-size: 150%; }
+
+html[data-alto-contraste] { color-scheme: dark; --azul: #ffeb66; --texto: #fff; --texto-suave: #fff; --linha: #fff; --branco: #000; --fundo: #000; }
+html[data-alto-contraste] body,
+html[data-alto-contraste] body :where(header, nav, main, footer, section, aside, article, div, form, fieldset, details, summary, table, th, td, input, textarea, select, option, button, a, label, span, small, p, strong, h1, h2, h3, h4, dt, dd, li) {
+    color: white !important; background-color: black !important; background-image: none !important; border-color: white !important; text-shadow: none !important;
+}
+html[data-alto-contraste] body :is(a, button, summary) { color: #ffeb66 !important; }
+html[data-alto-contraste] a { text-decoration: underline; }
+html[data-alto-contraste] .menu-icone i { background: white; }
+html[data-alto-contraste] :focus-visible { outline: 3px solid #00ffff !important; outline-offset: 2px; }

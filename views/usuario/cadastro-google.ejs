@@ -1,17 +1,11 @@
 <%- include('../partials/header') %>
 
 <section class="secao secao-formulario">
-    <div class="container formulario-layout">
-        <div class="formulario-apresentacao">
-            <%- include('../partials/assinatura-academica') %>
-            <span class="destaque">Cadastro com Google</span>
-            <h1>Complete seu perfil.</h1>
-            <p>Ao salvar o perfil, enviaremos um código ao seu e-mail. Digite o código para concluir o primeiro acesso.</p>
-        </div>
-
+    <div class="container acesso-centralizado">
         <form class="formulario bloco" action="/cadastro/google" method="post">
 <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-            <h2>Dados do perfil</h2>
+            <h1>Dados do perfil</h1>
+            <p>Ao salvar o perfil, enviaremos um código ao seu e-mail. Digite o código para concluir o primeiro acesso.</p>
             <% if (erro) { %><div class="erro-form" role="alert"><%= erro %></div><% } %>
 
             <label for="nome">Nome completo *</label>

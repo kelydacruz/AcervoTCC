@@ -90,6 +90,21 @@
             </div>
         </div>
     </header>
+    <div class="container preferencias-leitura" hidden>
+        <details>
+            <summary>Acessibilidade</summary>
+            <div class="controles-leitura">
+                <label>Tamanho do texto
+                    <select id="tamanho-leitura">
+                        <option value="100">Padrão</option>
+                        <option value="125">Grande (125%)</option>
+                        <option value="150">Maior (150%)</option>
+                    </select>
+                </label>
+                <label><input id="alto-contraste" type="checkbox"> Alto contraste</label>
+            </div>
+        </details>
+    </div>
 
     <% if (modoDemo) { %>
         <div class="aviso-demo">
