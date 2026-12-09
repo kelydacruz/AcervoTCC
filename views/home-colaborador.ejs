@@ -1,9 +1,9 @@
 <%- include('partials/header') %>
 <section class="hero"><div class="container hero-grid">
-<div><span class="destaque">Colaboração com a escola</span><h1>Compartilhe ideias.<br>Inspire <em>novas soluções.</em></h1>
+<div><span class="destaque">Colaboração com a escola</span><h1>Ideias para projetos de TCC</h1>
 <p>Apresente problemas reais que possam inspirar os alunos. Acompanhe suas sugestões e converse com os estudantes interessados.</p>
 <div class="hero-acoes"><a class="btn btn-primario" href="/ideia/add">Compartilhar ideia</a><a class="btn btn-secundario" href="/ideia/lst">Minhas ideias</a></div></div>
-<aside class="hero-painel"><span class="destaque">Sua participação</span><h2>Uma ideia pode fazer a diferença.</h2><p>As sugestões externas passam pela administração antes de ficarem disponíveis aos alunos.</p><a class="link-seta" href="/notificacoes">Acompanhar notificações →</a></aside>
+<aside class="hero-painel"><span class="destaque">Sua participação</span><h2>Como acompanhar sua ideia</h2><p>As sugestões externas passam pela administração antes de ficarem disponíveis aos alunos.</p><a class="link-seta" href="/notificacoes">Acompanhar notificações →</a></aside>
 </div></section>
 <section class="secao container"><div class="titulo-secao"><div><span class="destaque">Suas contribuições</span><h2>Ideias compartilhadas</h2></div><a href="/ideia/lst" class="link-seta">Ver todas →</a></div>
 <div class="grade grade-3"><% ideias.forEach((ideia) => { %><%- include('partials/ideia-card', { ideia }) %><% }) %></div>

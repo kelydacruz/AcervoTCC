@@ -3,22 +3,28 @@
 <section class="hero-publico">
     <div class="container hero-publico-grid">
         <div>
-            <span class="destaque">Acervo acadêmico</span>
-            <h1>Encontre referências.<br>Desenvolva <em>novas ideias.</em></h1>
-            <p>Consulte TCCs publicados, conheça soluções desenvolvidas por estudantes e acompanhe o conhecimento produzido na escola.</p>
-            <div class="botoes-linha">
-                <a class="btn btn-primario" href="/tcc/lst">Consultar TCCs</a>
-                <a class="btn btn-claro" href="/entrar">Entrar na plataforma</a>
-            </div>
-            <span class="sobre-nota"><%= totalTccs %> TCCs públicos para consultar. Conheça também <a href="/sobre">a proposta do AcervoTCC</a>.</span>
+            <span class="origem-academica">IFSul · Campus Bagé</span>
+            <h1>Acervo de trabalhos de conclusão de curso</h1>
+            <p>Consulte os projetos dos estudantes e encontre referências para a sua pesquisa.</p>
+            <form class="busca-principal" action="/tcc/lst" method="get" role="search">
+                <label class="sr-only" for="consulta-acervo">Pesquisar trabalhos</label>
+                <input id="consulta-acervo" type="search" name="q" placeholder="Título, tema ou palavra-chave">
+                <button class="btn btn-primario" type="submit">Pesquisar</button>
+            </form>
+            <a class="link-seta" href="/tcc/lst">Ver todos os trabalhos →</a>
         </div>
-        <%- include('partials/elementos-abstratos', { variante: 'inicio' }) %>
+        <aside class="ficha-acervo" aria-label="Coleção pública">
+            <span class="ficha-rotulo">Coleção pública</span>
+            <strong class="ficha-total"><%= totalTccs %></strong>
+            <span><%= totalTccs === 1 ? 'trabalho disponível para consulta' : 'trabalhos disponíveis para consulta' %></span>
+            <a class="link-seta" href="/sobre">Sobre o AcervoTCC →</a>
+        </aside>
     </div>
 </section>
 
 <section class="secao container">
     <div class="cabecalho-secao">
-        <div><span class="destaque">Comece por aqui</span><h2>Trabalhos em destaque</h2></div>
+        <div><h2>Trabalhos em destaque</h2></div>
         <a class="link-seta" href="/tcc/lst">Ver acervo completo →</a>
     </div>
     <% if (tccs.length) { %>
@@ -28,15 +34,10 @@
         <% }) %>
     </div>
     <% } else { %>
-        <div class="bloco estado-vazio"><h3>O próximo capítulo começa com o primeiro trabalho.</h3><p>Os TCCs públicos aparecerão aqui após a aprovação do orientador.</p></div>
+        <div class="bloco estado-vazio"><h3>Ainda não há trabalhos públicos.</h3><p>Os TCCs públicos aparecerão aqui após a aprovação do orientador.</p></div>
     <% } %>
 </section>
 
 <section class="secao container"><%- include('partials/tecnologias', { grafico }) %></section>
-
-<section class="container sobre-convite" data-animar>
-    <div><span class="destaque">Conhecimento que continua</span><h2>Mais que guardar trabalhos.<br>Conectar novas possibilidades.</h2></div>
-    <a class="btn btn-secundario" href="/sobre">Conheça o projeto <span aria-hidden="true">↗</span></a>
-</section>
 
 <%- include('partials/footer') %>
