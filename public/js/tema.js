@@ -55,17 +55,23 @@
 
 (() => {
     const chave = 'acervotcc-leitura';
-    const padrao = { tamanho: '100', contraste: false, simples: false, foco: false, movimento: false };
+    const minimo = 90;
+    const maximo = 200;
+    const passo = 5;
+    const padrao = { tamanho: 100, contraste: false, simples: false, foco: false, movimento: false };
     const atributos = { contraste: 'data-alto-contraste', simples: 'data-leitura-simples', foco: 'data-destacar-foco', movimento: 'data-reduzir-movimento' };
     const preferencias = { ...padrao };
     try {
         const salvo = JSON.parse(localStorage.getItem(chave));
-        if (['125', '150', '200'].includes(salvo?.tamanho)) preferencias.tamanho = salvo.tamanho;
+        const tamanho = Number(salvo?.tamanho);
+        if (Number.isInteger(tamanho) && tamanho >= minimo && tamanho <= maximo && tamanho % passo === 0) {
+            preferencias.tamanho = tamanho;
+        }
         for (const opcao of Object.keys(atributos)) preferencias[opcao] = salvo?.[opcao] === true;
     } catch { /* O site também funciona com armazenamento bloqueado. */ }
 
     function aplicar() {
-        document.documentElement.dataset.tamanho = preferencias.tamanho;
+        document.documentElement.style.fontSize = preferencias.tamanho + '%';
         for (const [opcao, atributo] of Object.entries(atributos)) {
             document.documentElement.toggleAttribute(atributo, preferencias[opcao]);
         }
@@ -78,15 +84,29 @@
     document.addEventListener('DOMContentLoaded', () => {
         const painel = document.querySelector('.ajustes-controles');
         if (!painel) return;
+        const diminuir = painel.querySelector('#diminuir-texto');
+        const aumentar = painel.querySelector('#aumentar-texto');
+        const escala = painel.querySelector('#escala-texto');
+        function atualizarEscala() {
+            escala.value = preferencias.tamanho + '%';
+            diminuir.disabled = preferencias.tamanho <= minimo;
+            aumentar.disabled = preferencias.tamanho >= maximo;
+        }
+        function ajustarTamanho(delta) {
+            preferencias.tamanho = Math.max(minimo, Math.min(maximo, preferencias.tamanho + delta));
+            salvar();
+            atualizarEscala();
+        }
+        diminuir.addEventListener('click', () => ajustarTamanho(-passo));
+        aumentar.addEventListener('click', () => ajustarTamanho(passo));
         function preencher() {
-            painel.querySelector('input[value="' + preferencias.tamanho + '"]').checked = true;
+            atualizarEscala();
             for (const campo of painel.querySelectorAll('[data-ajuste]')) campo.checked = preferencias[campo.dataset.ajuste];
         }
         preencher();
         painel.hidden = false;
         painel.addEventListener('change', ({ target }) => {
-            if (target.name === 'tamanho') preferencias.tamanho = target.value;
-            else if (target.dataset.ajuste in atributos) preferencias[target.dataset.ajuste] = target.checked;
+            if (target.dataset.ajuste in atributos) preferencias[target.dataset.ajuste] = target.checked;
             salvar();
         });
         painel.querySelector('#restaurar-ajustes').addEventListener('click', () => {
