@@ -50,7 +50,7 @@ export default class GeralController {
         this.painel = async (req, res, next) => {
             try {
                 if (req.session.usuario.perfil === 'admin') return res.redirect('/admin');
-                const resumo = await resumoDoPainel(req.session.usuario.id);
+                const resumo = await resumoDoPainel(req.session.usuario.id, req.session.usuario.perfil === 'aluno');
                 res.render('painel', { title: 'Meu painel', resumo });
             } catch (erro) {
                 next(erro);

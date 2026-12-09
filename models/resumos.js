@@ -17,18 +17,20 @@ import {
 import { usandoMongo } from '../config/banco.js';
 
 // Funções de resumos: cada consulta usa MongoDB ou os dados locais de demonstração.
-export async function resumoDoPainel(usuarioId) {
+export async function resumoDoPainel(usuarioId, incluirMeuTcc = false) {
     if (usandoMongo()) {
         // As contagens são independentes, então Promise.all consulta todas ao mesmo tempo.
-        const [totalTccs, totalIdeias, totalComentarios] = await Promise.all([
+        const [totalTccs, totalIdeias, totalComentarios, meuTcc] = await Promise.all([
             Tcc.countDocuments({ autor: usuarioId }),
             Ideia.countDocuments({ autor: usuarioId }),
             Comentario.countDocuments({ autor: usuarioId }),
+            incluirMeuTcc ? Tcc.findOne({ autor: usuarioId }).select('titulo status feedbackOrientador').lean() : null,
         ]);
-        return { totalTccs, totalIdeias, totalComentarios };
+        return { totalTccs, totalIdeias, totalComentarios, meuTcc };
     }
 
     return {
+        meuTcc: incluirMeuTcc ? tccs.find((tcc) => tcc.autorId === String(usuarioId)) : null,
         totalTccs: tccs.filter((tcc) => tcc.autorId === String(usuarioId)).length,
         totalIdeias: ideias.filter((ideia) => ideia.autorId === String(usuarioId)).length,
         totalComentarios: comentarios.filter((comentario) => comentario.autorId === String(usuarioId)).length,
