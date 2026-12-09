@@ -1,43 +1,31 @@
-const abrirLateral = document.querySelector('[data-abrir-lateral]');
-const menuLateral = document.getElementById('menu-principal');
-if (abrirLateral && menuLateral) {
-    abrirLateral.addEventListener('click', () => {
-        menuLateral.showModal();
-        abrirLateral.setAttribute('aria-expanded', 'true');
-    });
-    menuLateral.addEventListener('close', () => {
-        abrirLateral.setAttribute('aria-expanded', 'false');
-        abrirLateral.focus();
-    });
-    menuLateral.addEventListener('click', (evento) => {
-        if (evento.target === menuLateral && evento.clientX >= menuLateral.getBoundingClientRect().right) {
-            menuLateral.close();
-        }
-    });
+const botaoMenu = document.querySelector('.menu-botao');
+const menu = document.querySelector('.menu');
+
+function fecharMenu() {
+    if (!menu || !botaoMenu) return;
+    menu.classList.remove('aberto');
+    botaoMenu.setAttribute('aria-expanded', 'false');
+    botaoMenu.setAttribute('aria-label', 'Abrir menu');
 }
 
-const botoesMenu = document.querySelectorAll('[data-abrir-menu]');
+botaoMenu?.addEventListener('click', () => {
+    const menuAberto = menu.classList.toggle('aberto');
+    botaoMenu.setAttribute('aria-expanded', String(menuAberto));
+    botaoMenu.setAttribute('aria-label', menuAberto ? 'Fechar menu' : 'Abrir menu');
+});
 
-for (const botao of botoesMenu) {
-    const menu = document.getElementById(botao.getAttribute('aria-controls'));
-    function mostrar(aberto) {
-        menu.classList.toggle('aberto', aberto);
-        botao.setAttribute('aria-expanded', String(aberto));
+menu?.querySelectorAll('a').forEach((link) => link.addEventListener('click', fecharMenu));
+
+document.addEventListener('keydown', (evento) => {
+    if (evento.key === 'Escape' && menu?.classList.contains('aberto')) {
+        fecharMenu();
+        botaoMenu.focus();
     }
-    botao.addEventListener('click', () => mostrar(!menu.classList.contains('aberto')));
-    document.addEventListener('click', (evento) => {
-        if (!botao.contains(evento.target) && !menu.contains(evento.target)) mostrar(false);
-    });
-    document.addEventListener('focusin', (evento) => {
-        if (!botao.contains(evento.target) && !menu.contains(evento.target)) mostrar(false);
-    });
-    document.addEventListener('keydown', (evento) => {
-        if (evento.key === 'Escape' && menu.classList.contains('aberto')) {
-            mostrar(false);
-            botao.focus();
-        }
-    });
-}
+});
+
+document.addEventListener('click', (evento) => {
+    if (menu && !menu.contains(evento.target) && !botaoMenu?.contains(evento.target)) fecharMenu();
+});
 
 document.querySelectorAll('form[data-confirm]').forEach((formulario) => {
     formulario.addEventListener('submit', (evento) => {

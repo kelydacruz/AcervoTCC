@@ -3,8 +3,8 @@
 <section class="hero">
     <div class="container hero-grid">
         <div>
-            <span class="origem-academica">IFSul · Campus Bagé</span>
-            <h1>Pesquisa e projetos da comunidade acadêmica</h1>
+            <span class="destaque destaque-com-linha">Conhecimento que continua</span>
+            <h1>Encontre referências.<br>Construa <em>seu próximo projeto.</em></h1>
             <p>
                 Pesquise trabalhos concluídos, descubra ideias de projetos e compartilhe conhecimento com a comunidade acadêmica.
             </p>
@@ -21,13 +21,24 @@
             </div>
         </div>
 
-        <aside class="ficha-acervo" aria-label="Atalhos acadêmicos">
-            <h2>Seu espaço acadêmico</h2>
-            <% if (usuario.perfil === 'professor') { %>
-                <a href="/orientacoes">Acompanhar TCCs orientados →</a>
-            <% } %>
-            <a href="/notificacoes">Consultar notificações →</a>
-            <a href="/mensagens">Abrir mensagens →</a>
+        <aside class="hero-painel" aria-label="Resumo da plataforma">
+            <div class="hero-painel-topo">
+                <span>Acervo acadêmico</span>
+                <span class="indicador-ativo">Disponível</span>
+            </div>
+            <div class="documento-destaque">
+                <span class="documento-miniatura" aria-hidden="true">TCC</span>
+                <div>
+                    <strong>Pesquisa organizada e acessível</strong>
+                    <p>Trabalhos, ideias e orientações reunidos em uma única plataforma.</p>
+                </div>
+            </div>
+            <dl class="hero-resumo-dados">
+                <div><dt>Trabalhos</dt><dd><%= formatarNumero(totalTccs) %></dd></div>
+                <div><dt>Cursos</dt><dd><%= formatarNumero(cursos.length) %></dd></div>
+                <div><dt>Ideias</dt><dd><%= formatarNumero(totalIdeias) %></dd></div>
+            </dl>
+            <a class="hero-painel-link" href="/tcc/lst">Acessar o acervo completo <span aria-hidden="true">→</span></a>
         </aside>
     </div>
 </section>
@@ -44,7 +55,8 @@
 <section class="secao container">
     <div class="titulo-secao">
         <div>
-            <h2>Trabalhos por curso</h2>
+            <span class="destaque">Explore por curso</span>
+            <h2>Encontre referências da sua área</h2>
             <p>Escolha um curso para ver trabalhos publicados por outros estudantes.</p>
         </div>
     </div>

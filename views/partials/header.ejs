@@ -13,17 +13,12 @@
     <link rel="stylesheet" href="/public/css/style.css">
     <link rel="stylesheet" href="/public/css/temas.css">
     <link rel="stylesheet" href="/public/css/elementos.css">
-    <link rel="stylesheet" href="/public/css/academico.css">
 </head>
 <body class="<%= caminhoAtual.startsWith('/admin') ? 'pagina-admin' : '' %>">
     <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
 
     <header class="cabecalho">
         <div class="container navegacao">
-            <button class="menu-botao" data-abrir-lateral aria-haspopup="dialog" type="button" aria-label="Menu principal" aria-controls="menu-principal" aria-expanded="false">
-                <span class="menu-icone" aria-hidden="true"><i></i><i></i><i></i></span>
-                <span>Menu</span>
-            </button>
             <a class="logo" href="/" aria-label="AcervoTCC - página inicial">
                 <%- include('logo-simbolo') %>
                 <span class="logo-texto">
@@ -31,6 +26,41 @@
                     <small>Portal acadêmico</small>
                 </span>
             </a>
+
+            <button class="menu-botao" type="button" aria-label="Abrir menu" aria-controls="menu-principal" aria-expanded="false">
+                <span class="menu-icone" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span>Menu</span>
+            </button>
+
+            <nav class="menu" id="menu-principal" aria-label="Navegação principal">
+                <a class="<%= caminhoAtual === '/' ? 'ativo' : '' %>" href="/">Início</a>
+                <a class="<%= caminhoAtual.startsWith('/tcc') ? 'ativo' : '' %>" href="/tcc/lst">TCCs</a>
+                <% if (usuario) { %>
+                    <% if (usuario.perfil !== 'admin') { %>
+                        <a class="<%= caminhoAtual === '/painel' ? 'ativo' : '' %>" href="/painel" <%- caminhoAtual === '/painel' ? 'aria-current="page"' : '' %>>Área do usuário</a>
+                    <% } %>
+                    <a class="<%= caminhoAtual.startsWith('/ideia') ? 'ativo' : '' %>" href="/ideia/lst"><%= usuario.perfil === 'colaborador' ? 'Minhas ideias' : 'Ideias' %></a>
+                    <% if (usuario.perfil !== 'colaborador') { %><a class="<%= caminhoAtual === '/aprender' ? 'ativo' : '' %>" href="/aprender">Aprender</a><% } %>
+                    <% if (usuario.perfil === 'professor') { %>
+                        <a class="<%= caminhoAtual.startsWith('/orientacoes') ? 'ativo' : '' %>" href="/orientacoes">Orientações</a>
+                    <% } %>
+                    <% if (usuario.perfil === 'admin') { %>
+                        <a class="<%= caminhoAtual.startsWith('/admin') ? 'ativo' : '' %>" href="/admin">Administração</a>
+                    <% } %>
+                <% } %>
+                <a class="<%= caminhoAtual === '/sobre' ? 'ativo' : '' %>" href="/sobre">Sobre</a>
+                <div class="menu-conta-mobile">
+                    <% if (usuario) { %>
+                        <a href="/perfil">Meu perfil</a>
+                        <form action="/sair" method="post">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <button type="submit">Sair</button>
+                        </form>
+                    <% } else { %>
+                        <a href="/cadastro">Criar conta</a>
+                    <% } %>
+                </div>
+            </nav>
 
             <div class="acoes-usuario">
                 <a class="tema-botao link-configuracoes" href="/configuracoes" aria-label="Configurações" title="Configurações" <%- caminhoAtual === '/configuracoes' ? 'aria-current="page"' : '' %>>
@@ -51,51 +81,21 @@
                     <a class="link-notificacoes <%= caminhoAtual.startsWith('/notificacoes') ? 'ativo' : '' %>" href="/notificacoes" aria-label="Notificações">
                         <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="sr-only">Notificações</span><% if (notificacoesNaoLidas > 0) { %><span class="badge-notificacao"><%= notificacoesNaoLidas %></span><% } %>
                     </a>
-                    <button class="conta-botao" type="button" data-abrir-menu aria-controls="menu-conta" aria-expanded="false" aria-label="Menu da conta de <%= usuario.nome %>">
+                    <a class="usuario-link" href="/perfil" aria-label="Meu perfil">
                         <span class="usuario-avatar" aria-hidden="true"><%= usuario.nome.charAt(0).toUpperCase() %></span>
-                        <span class="conta-nome"><%= usuario.nome.split(' ')[0] %></span>
-                    </button>
-                    <nav id="menu-conta" class="menu" aria-label="Conta">
-                        <a href="/perfil">Meu perfil</a>
-                        <a href="/configuracoes">Configurações</a>
-                        <form action="/sair" method="post">
-                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                            <button type="submit">Sair</button>
-                        </form>
-                    </nav>
+                        <span><%= usuario.nome.split(' ')[0] %></span>
+                    </a>
+                    <form action="/sair" method="post">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <button class="btn btn-secundario btn-pequeno" type="submit">Sair</button>
+                    </form>
                 <% } else { %>
                     <a class="btn btn-secundario btn-pequeno" href="/entrar">Entrar</a>
                     <a class="btn btn-primario btn-pequeno" href="/cadastro">Criar conta</a>
                 <% } %>
             </div>
-
         </div>
     </header>
-    <dialog id="menu-principal" class="menu-lateral" aria-labelledby="titulo-menu-lateral">
-        <div class="menu-lateral-topo">
-            <strong id="titulo-menu-lateral">Menu do AcervoTCC</strong>
-            <form method="dialog"><button type="submit" autofocus aria-label="Fechar menu">×</button></form>
-        </div>
-            <nav class="menu-lateral-links" aria-label="Navegação principal">
-                <a class="<%= caminhoAtual === '/' ? 'ativo' : '' %>" href="/">Início</a>
-                <a class="<%= caminhoAtual.startsWith('/tcc') ? 'ativo' : '' %>" href="/tcc/lst">TCCs</a>
-                <% if (usuario) { %>
-                    <% if (usuario.perfil !== 'admin') { %>
-                        <a class="<%= caminhoAtual === '/painel' ? 'ativo' : '' %>" href="/painel" <%- caminhoAtual === '/painel' ? 'aria-current="page"' : '' %>>Área do usuário</a>
-                    <% } %>
-                    <a class="<%= caminhoAtual.startsWith('/ideia') ? 'ativo' : '' %>" href="/ideia/lst"><%= usuario.perfil === 'colaborador' ? 'Minhas ideias' : 'Ideias' %></a>
-                    <% if (usuario.perfil !== 'colaborador') { %><a class="<%= caminhoAtual === '/aprender' ? 'ativo' : '' %>" href="/aprender">Aprender</a><% } %>
-                    <% if (usuario.perfil === 'professor') { %>
-                        <a class="<%= caminhoAtual.startsWith('/orientacoes') ? 'ativo' : '' %>" href="/orientacoes">Orientações</a>
-                    <% } %>
-                    <% if (usuario.perfil === 'admin') { %>
-                        <a class="<%= caminhoAtual.startsWith('/admin') ? 'ativo' : '' %>" href="/admin">Administração</a>
-                    <% } %>
-                <% } %>
-                <a class="<%= caminhoAtual === '/sobre' ? 'ativo' : '' %>" href="/sobre">Sobre</a>
-                <% if (!usuario) { %><a class="menu-conta-mobile" href="/cadastro">Criar conta</a><% } %>
-            </nav>
-    </dialog>
 
     <% if (modoDemo) { %>
         <div class="aviso-demo">
