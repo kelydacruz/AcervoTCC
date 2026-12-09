@@ -1,3 +1,4 @@
+import { limitePdfMb } from './config/pdf.js';
 import { listaAreas } from './services/publicacao.js';
 import { prepararCsrf, validarCsrf } from './middleware/csrf.js';
 import 'dotenv/config';
@@ -112,6 +113,7 @@ app.use((req, res, next) => {
     next();
 });
 
+app.locals.limitePdfMb = limitePdfMb;
 app.locals.listaAreas = listaAreas;
 app.locals.formatarData = (data) => new Intl.DateTimeFormat('pt-BR').format(new Date(data));
 app.locals.formatarNumero = (valor) => new Intl.NumberFormat('pt-BR').format(Number(valor) || 0);
@@ -137,20 +139,6 @@ app.use((req, res) => {
 });
 
 app.use((erro, req, res, next) => {
-    if (erro.code === 'LIMIT_FILE_SIZE') {
-        return res.status(400).render('erro', {
-            title: 'Arquivo muito grande',
-            mensagemErro: 'O PDF deve ter no máximo 5 MB.',
-        });
-    }
-
-    if (erro.message === 'Envie apenas arquivos PDF.') {
-        return res.status(400).render('erro', {
-            title: 'Arquivo inválido',
-            mensagemErro: erro.message,
-        });
-    }
-
     console.error(erro);
 
     return res.status(erro.status === 503 ? 503 : 500).render('erro', {

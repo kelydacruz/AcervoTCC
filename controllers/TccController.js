@@ -123,6 +123,9 @@ export default class TccController {
                 const existente = await buscarTccDoAluno(req.session.usuario.id);
                 if (existente) return res.redirect(`/tcc/detalhes/${obterId(existente)}?mensagem=Você já possui um TCC cadastrado.`);
 
+                if (req.erroPdf) {
+                    return renderFormulario(res, 'add', 400, req.erroPdf, req.body, req.session.usuario.id, { pdf: req.erroPdf });
+                }
                 const contexto = await contextoDoFormulario(req.body, req.session.usuario.id);
                 const dados = dadosDoFormulario(req.body, req.file, contexto);
                 validarConteudo(...dados.area, dados.titulo, dados.tema, dados.resumo, dados.palavrasChave.join(' '), dados.tecnologias.join(' '));
@@ -173,6 +176,9 @@ export default class TccController {
                 if (!usuarioEhDono(req.session.usuario, tcc)) return res.redirect(`/tcc/detalhes/${req.params.id}?mensagem=Você só pode editar seu próprio TCC.`);
                 if (!['em_analise', 'correcao_solicitada'].includes(tcc.status)) return res.redirect(`/tcc/detalhes/${req.params.id}?mensagem=Este TCC não está disponível para edição.`);
 
+                if (req.erroPdf) {
+                    return renderFormulario(res, 'edt', 400, req.erroPdf, req.body, req.session.usuario.id, { pdf: req.erroPdf });
+                }
                 const contexto = await contextoDoFormulario(req.body, req.session.usuario.id, tcc);
                 const dados = dadosDoFormulario(req.body, req.file, contexto);
                 validarConteudo(...dados.area, dados.titulo, dados.tema, dados.resumo, dados.palavrasChave.join(' '), dados.tecnologias.join(' '));

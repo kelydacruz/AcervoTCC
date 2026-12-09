@@ -107,7 +107,9 @@
 
     <div class="campo campo-completo">
         <label for="pdf">Arquivo PDF <%= editando ? '(opcional para substituir)' : '(opcional)' %></label>
-        <input id="pdf" type="file" name="pdf" accept="application/pdf">
-        <small class="ajuda-campo">Somente PDF, com no máximo 5 MB.</small>
+        <input id="pdf" type="file" name="pdf" accept="application/pdf,.pdf" data-limite-mb="<%= limitePdfMb %>" aria-describedby="ajuda-pdf erro-pdf">
+        <small id="ajuda-pdf" class="ajuda-campo">Somente PDF, com no máximo <%= limitePdfMb %> MB.</small>
+        <small id="erro-pdf" class="erro-campo" aria-live="polite"><%= erros?.pdf || '' %></small>
+        <button type="button" id="limpar-pdf" class="btn btn-texto" hidden>Remover arquivo selecionado</button>
     </div>
 </div>

@@ -162,3 +162,29 @@ document.addEventListener('click', (evento) => {
         if (!seletor.contains(evento.target)) seletor.open = false;
     });
 });
+
+const pdfTcc = document.querySelector('input[type="file"][data-limite-mb]');
+if (pdfTcc) {
+    const erroPdf = document.getElementById('erro-pdf');
+    const limparPdf = document.getElementById('limpar-pdf');
+    function validarPdf() {
+        const arquivo = pdfTcc.files[0];
+        const limite = Number(pdfTcc.dataset.limiteMb);
+        let mensagem = '';
+        if (arquivo && arquivo.size > limite * 1024 * 1024) {
+            mensagem = `O PDF ultrapassa o limite de ${limite} MB. Escolha um arquivo menor ou remova o anexo para continuar.`;
+        } else if (arquivo && !/\.pdf$/i.test(arquivo.name) && arquivo.type !== 'application/pdf') {
+            mensagem = 'Escolha um arquivo PDF.';
+        }
+        pdfTcc.setCustomValidity(mensagem);
+        pdfTcc.setAttribute('aria-invalid', String(Boolean(mensagem)));
+        erroPdf.textContent = mensagem;
+        limparPdf.hidden = !arquivo;
+    }
+    pdfTcc.addEventListener('change', validarPdf);
+    limparPdf.addEventListener('click', () => {
+        pdfTcc.value = '';
+        validarPdf();
+        pdfTcc.focus();
+    });
+}
