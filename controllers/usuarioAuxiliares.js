@@ -15,6 +15,7 @@ export function renderConfirmacao(req, res, status = 200, erro = '', mensagem = 
     if (!pendente) return res.redirect('/entrar');
     return res.status(status).render('usuario/confirmar-codigo', {
         title: pendente.acao === 'definir_senha' ? 'Confirmar alteração' : 'Confirmar acesso',
+        codigoDisponivel: Boolean(pendente.identificador),
         erro,
         mensagemCodigo: mensagem,
         emailMascarado: mascararEmail(pendente.email),
@@ -55,16 +56,21 @@ export async function iniciarSessao(req, res, usuario, mensagem) {
 
 export async function iniciarVerificacao(req, res, usuario, finalidade, mensagem, acao = 'login') {
     if (req.modoDemo) return iniciarSessao(req, res, usuario, mensagem);
-    const verificacao = await criarVerificacao(usuario, finalidade);
     await regenerarSessao(req);
     req.session.autenticacaoPendente = {
         usuarioId: String(usuario._id),
-        identificador: verificacao.identificador,
+        identificador: null,
         email: usuario.email,
         finalidade,
         mensagem,
         acao,
     };
+    try {
+        const verificacao = await criarVerificacao(usuario, finalidade);
+        req.session.autenticacaoPendente.identificador = verificacao.identificador;
+    } catch (erro) {
+        if (erro.code !== 'ENVIO_CODIGO_FALHOU') throw erro;
+    }
     await salvarSessao(req);
     return res.redirect('/confirmar-codigo');
 }

@@ -5,6 +5,7 @@
         <div class="confirmacao-icone" aria-hidden="true">6</div>
         <span class="destaque">Última etapa</span>
         <h1>Confira seu e-mail</h1>
+        <% if (codigoDisponivel) { %>
         <p>Enviamos um código de 6 números para <strong><%= emailMascarado %></strong>.</p>
 
         <form class="formulario bloco confirmacao-card" action="/confirmar-codigo" method="post">
@@ -30,9 +31,13 @@
             <button class="btn btn-primario btn-largura" type="submit">Confirmar e entrar</button>
         </form>
 
+        <% } else { %>
+            <p role="alert">Não foi possível enviar o código para <strong><%= emailMascarado %></strong>. Tente o envio novamente abaixo.</p>
+        <% } %>
+
         <form class="reenvio-codigo" action="/confirmar-codigo/reenviar" method="post">
 <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-            <button class="btn btn-texto" type="submit">Enviar outro código</button>
+            <button class="btn btn-texto" type="submit"><%= codigoDisponivel ? 'Enviar outro código' : 'Tentar enviar código' %></button>
         </form>
         <a class="voltar-login" href="/entrar">Voltar para o login</a>
     </div>

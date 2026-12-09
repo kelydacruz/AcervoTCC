@@ -13,6 +13,7 @@ export default class ContaController {
             const pendente = req.session.autenticacaoPendente;
             if (!pendente) return res.redirect('/entrar');
             try {
+                if (!pendente.identificador) return renderConfirmacao(req, res, 400);
                 const resultado = await validarCodigo(pendente.identificador, req.body.codigo);
                 if (!resultado.ok) return renderConfirmacao(req, res, 400, resultado.erro);
 
@@ -42,7 +43,11 @@ export default class ContaController {
                 await salvarSessao(req);
                 return renderConfirmacao(req, res, 200, '', 'Um novo código foi enviado.');
             } catch (erro) {
-                if (erro.code === 'EMAIL_NAO_CONFIGURADO') return renderConfirmacao(req, res, 503, erro.message);
+                if (erro.code === 'ENVIO_CODIGO_FALHOU') {
+                    pendente.identificador = null;
+                    await salvarSessao(req);
+                    return renderConfirmacao(req, res, 503);
+                }
                 return next(erro);
             }
         };

@@ -76,7 +76,10 @@ export async function criarVerificacao(usuario, finalidade) {
         });
     } catch (erro) {
         await VerificacaoLogin.deleteOne({ _id: verificacao._id });
-        throw erro;
+        console.error('Falha no envio do código:', erro.code || erro.name, erro.responseCode || erro.message?.match(/\(\d{3}\)/)?.[0] || '');
+        const falha = new Error('Não foi possível enviar o código. Tente novamente pelo botão abaixo.', { cause: erro });
+        falha.code = 'ENVIO_CODIGO_FALHOU';
+        throw falha;
     }
 
     return { identificador, expiraEm };
