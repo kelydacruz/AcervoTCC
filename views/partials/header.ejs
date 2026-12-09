@@ -19,6 +19,10 @@
 
     <header class="cabecalho">
         <div class="container navegacao">
+            <button class="menu-botao" data-abrir-lateral aria-haspopup="dialog" type="button" aria-label="Menu principal" aria-controls="menu-principal" aria-expanded="false">
+                <span class="menu-icone" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span>Menu</span>
+            </button>
             <a class="logo" href="/" aria-label="AcervoTCC - página inicial">
                 <%- include('logo-simbolo') %>
                 <span class="logo-texto">
@@ -63,12 +67,15 @@
                     <a class="btn btn-primario btn-pequeno" href="/cadastro">Criar conta</a>
                 <% } %>
             </div>
-            <button class="menu-botao" data-abrir-menu type="button" aria-label="Menu principal" aria-controls="menu-principal" aria-expanded="false">
-                <span class="menu-icone" aria-hidden="true"><i></i><i></i><i></i></span>
-                <span>Menu</span>
-            </button>
 
-            <nav class="menu" id="menu-principal" aria-label="Navegação principal">
+        </div>
+    </header>
+    <dialog id="menu-principal" class="menu-lateral" aria-labelledby="titulo-menu-lateral">
+        <div class="menu-lateral-topo">
+            <strong id="titulo-menu-lateral">Menu do AcervoTCC</strong>
+            <form method="dialog"><button type="submit" autofocus aria-label="Fechar menu">×</button></form>
+        </div>
+            <nav class="menu-lateral-links" aria-label="Navegação principal">
                 <a class="<%= caminhoAtual === '/' ? 'ativo' : '' %>" href="/">Início</a>
                 <a class="<%= caminhoAtual.startsWith('/tcc') ? 'ativo' : '' %>" href="/tcc/lst">TCCs</a>
                 <% if (usuario) { %>
@@ -87,8 +94,7 @@
                 <a class="<%= caminhoAtual === '/sobre' ? 'ativo' : '' %>" href="/sobre">Sobre</a>
                 <% if (!usuario) { %><a class="menu-conta-mobile" href="/cadastro">Criar conta</a><% } %>
             </nav>
-        </div>
-    </header>
+    </dialog>
 
     <% if (modoDemo) { %>
         <div class="aviso-demo">

@@ -1,3 +1,21 @@
+const abrirLateral = document.querySelector('[data-abrir-lateral]');
+const menuLateral = document.getElementById('menu-principal');
+if (abrirLateral && menuLateral) {
+    abrirLateral.addEventListener('click', () => {
+        menuLateral.showModal();
+        abrirLateral.setAttribute('aria-expanded', 'true');
+    });
+    menuLateral.addEventListener('close', () => {
+        abrirLateral.setAttribute('aria-expanded', 'false');
+        abrirLateral.focus();
+    });
+    menuLateral.addEventListener('click', (evento) => {
+        if (evento.target === menuLateral && evento.clientX >= menuLateral.getBoundingClientRect().right) {
+            menuLateral.close();
+        }
+    });
+}
+
 const botoesMenu = document.querySelectorAll('[data-abrir-menu]');
 
 for (const botao of botoesMenu) {
