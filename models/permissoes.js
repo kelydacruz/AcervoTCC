@@ -1,10 +1,12 @@
 export function obterId(valor) {
-    return String(valor?.id || valor?._id || valor || '');
+    if (typeof valor?.toHexString === 'function') return valor.toHexString();
+    return String(valor?._id || valor?.id || valor || '');
 }
 
 export function usuarioEhDono(usuario, publicacao) {
     if (!usuario || !publicacao) return false;
-    return obterId(usuario) === obterId(publicacao.autor?.id || publicacao.autor?._id || publicacao.autorId);
+    const autorId = obterId(publicacao.autor || publicacao.autorId);
+    return Boolean(autorId) && autorId === obterId(usuario);
 }
 
 export function podePublicarTcc(usuario) {

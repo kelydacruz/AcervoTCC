@@ -1,3 +1,5 @@
+import { buscarTccPorId } from '../models/tccOperacoes.js';
+import { podeVisualizar } from '../models/tccRegras.js';
 import { listarNotificacoes, marcarNotificacaoLida, marcarTodasNotificacoesLidas } from '../models/notificacaoOperacoes.js';
 
 function idUsuario(req) {
@@ -18,6 +20,13 @@ export default class NotificacaoController {
         this.read = async (req, res, next) => {
             try {
                 const notificacao = await marcarNotificacaoLida(req.params.id, idUsuario(req));
+                if (notificacao?.tipo === 'correcao_solicitada') {
+                    const destino = /^\/tcc\/detalhes\/([^/?#]+)$/.exec(notificacao.link);
+                    const tcc = destino && await buscarTccPorId(destino[1]);
+                    if (!podeVisualizar(req.session.usuario, tcc)) {
+                        return res.redirect('/notificacoes?mensagem=' + encodeURIComponent('Este TCC não está mais disponível para a sua conta.'));
+                    }
+                }
                 return res.redirect(notificacao?.link || '/notificacoes');
             } catch (erro) {
                 return next(erro);
